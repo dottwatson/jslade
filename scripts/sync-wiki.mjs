@@ -52,7 +52,11 @@ function toWikiPageTitle(slug) {
     return slug.replace(/-/g, ' ')
 }
 
-/** @param {{ wiki: string, text?: string, anchor?: string }} opts */
+/**
+ * GitHub wiki: [[link text|page title]].
+ * The page title is the filename with hyphens turned into spaces.
+ * @param {{ wiki: string, text?: string, anchor?: string }} opts
+ */
 function pageLink({ wiki, text, anchor = '' }) {
     if (localMode) {
         const target = `./${wiki}.md${anchor}`
@@ -61,7 +65,7 @@ function pageLink({ wiki, text, anchor = '' }) {
     }
     const pageTitle = toWikiPageTitle(wiki)
     const wikiTarget = anchor ? `${pageTitle}${anchor}` : pageTitle
-    if (text) return `[[${wikiTarget}|${text}]]`
+    if (text) return `[[${text}|${wikiTarget}]]`
     return `[[${wikiTarget}]]`
 }
 
