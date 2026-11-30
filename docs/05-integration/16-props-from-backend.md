@@ -75,7 +75,7 @@ el.component.state.quantity = 5   // reactive update
 Or keep the `renderTo()` return value:
 
 ```js
-const row = Jslade.renderTo('#slot', 'cart/item', { item, quantity: 1 })
+const row = await Jslade.renderTo('#slot', 'cart/item', { item, quantity: 1 })
 row.state.quantity = 3
 ```
 

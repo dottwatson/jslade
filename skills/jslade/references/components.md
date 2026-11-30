@@ -24,7 +24,7 @@ function increment() {
 
 For a server-provided source map, load the browser bundle, call `Jslade.import({ 'demo/counter': fullSource })`, then `Jslade.start()`. `import` registers source and compiles lazily; the first registration wins. Alternatively, put the `<noembed>` in the page before `start()`, which scans for definitions. Mount with `<jslade name="demo/counter" props='{ "count": 2 }'></jslade>`: use a closing tag and valid JSON props. Register child sources too. For ESM, `import { Jslade } from 'jslade'`.
 
-`Jslade.renderTo('#target', name, props)` creates a live instance; `instance.state` updates it and `instance.unmount()` cleans it up. `Jslade.render(name, props)` returns a static HTML string with no lifecycle or reactivity. For dynamically inserted placeholders, use `Jslade.start({ root: container })` or `Jslade.mountAll(container)`.
+`await Jslade.renderTo('#target', name, props)` creates a live instance; `instance.state` updates it and `instance.unmount()` cleans it up. `start()`, `mountAll()`, and `renderTo()` return a Promise. A registered component is mounted before the call returns; `await` reads the instance and waits when `before('component:resolve')` fetches a missing name, including literal `@component('name')` children. `Jslade.render(name, props)` stays synchronous and returns a static HTML string with no lifecycle or reactivity. For dynamically inserted placeholders, use `Jslade.start({ root: container })` or `Jslade.mountAll(container)`.
 
 
 ## State and templates

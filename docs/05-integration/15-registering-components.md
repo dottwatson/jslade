@@ -24,8 +24,12 @@ for organising sources and for editor syntax highlighting. Your backend or build
 scan any file format you choose.
 
 Nothing mounts until you call **`Jslade.start()`** (or the alias **`Jslade.bootstrap()`**).
-Use **`Jslade.renderTo()`** only after the template is registered — via **`import()`** or
-an in-page **`<noembed>`**. There is no autostart. Compilation is internal and runs on
+**`start()`**, **`mountAll()`**, and **`renderTo()`** return a Promise. **`await`** reads
+the instances. A name that is already registered — via **`import()`** or an in-page
+**`<noembed>`** — is mounted in the same turn, before the call returns. A missing name
+can be fetched from **`before('component:resolve')`**, which also covers literal
+**`@component('name')`** children. See [Engine events](./19-engine-events.md).
+**`render()`** does not wait. There is no autostart. Compilation is internal and runs on
 first use. A name already registered is never replaced.
 
 ---
@@ -337,13 +341,14 @@ calling **`start()`** again.
 
 When you control the container in JavaScript and do not need a declarative `<jslade>`
 placeholder, **`Jslade.renderTo()`** renders and mounts a template that is already
-registered (or still held as lazy source from **`import()`** / **`scanDOM()`**).
-It does not register new component source by itself.
+registered (or still held as lazy source from **`import()`** / **`scanDOM()`**), or one
+that **`component:resolve`** has just supplied. It does not register new component
+source by itself. The call returns a Promise of the instance.
 
 ```js
 Jslade.import({ 'cart/item': rawText })
 
-const row = Jslade.renderTo(
+const row = await Jslade.renderTo(
     '#cart-lines',
     'cart/item',
     { item: { name: 'Keyboard', price: 49 }, quantity: 2 }
@@ -376,7 +381,7 @@ const instance = el.component
 ### Detached instances
 
 ```js
-const widget = Jslade.renderTo(null, 'cart/item', { item, quantity: 1 })
+const widget = await Jslade.renderTo(null, 'cart/item', { item, quantity: 1 })
 // … later, when the target exists:
 widget.renderTo('#sidebar')
 ```
@@ -408,7 +413,7 @@ Jslade.import({
     },
 })
 
-const banner = Jslade.renderTo('#slot', 'dynamic/banner', { text: 'Sale today' })
+const banner = await Jslade.renderTo('#slot', 'dynamic/banner', { text: 'Sale today' })
 ```
 
 A second **`import()`** of `dynamic/banner` does nothing. Prefer `*.jsd` files (or your
@@ -473,8 +478,12 @@ released. Retire that root with **`instance.unmount()`** or by removing the elem
 Alternatively:
 
 ```js
-Jslade.mountAll(container)
+await Jslade.mountAll(container)
 ```
+
+If those names are not imported yet, the same `await` waits while
+`component:resolve` fetches them. A name → URL map for that hook is in
+[Engine events](./19-engine-events.md#name-to-url-catalog).
 
 ### Templates and data in one API response
 
@@ -495,7 +504,7 @@ const payload = await fetch('/api/panel').then(function (r) { return r.json() })
 
 Jslade.import(payload.templates)
 
-const panel = Jslade.renderTo('#slot', 'reports/table', { rows: payload.rows })
+const panel = await Jslade.renderTo('#slot', 'reports/table', { rows: payload.rows })
 
 // later, update without re-importing templates:
 panel.state.rows = newRows

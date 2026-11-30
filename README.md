@@ -310,10 +310,14 @@ Jslade.import({
 Or programmatically:
 
 ```js
-const instance = Jslade.renderTo('#target', 'cart/item', { item: { name: 'Keyboard' }, quantity: 2 })
+const instance = await Jslade.renderTo('#target', 'cart/item', { item: { name: 'Keyboard' }, quantity: 2 })
 instance.state.quantity = 5   // DOM updates
 instance.unmount()
 ```
+
+`start()`, `mountAll()`, and `renderTo()` return a Promise. A component that is already
+registered is mounted before the call returns. `await` reads the instance, and it waits
+when `before('component:resolve')` fetches a missing name.
 
 Removing the mount node, or an ancestor, from the document runs the same `unmount()`
 (children, hook, Wire, registry). New `<jslade>` tags still need `start()` or `mountAll()`.

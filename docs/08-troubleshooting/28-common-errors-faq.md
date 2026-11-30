@@ -11,6 +11,8 @@
 | Stale closure over loop variable | Use `data-*` attributes and read from `event.currentTarget` |
 | Scoped styles have no effect | Add `style-scoped` on markup roots alongside `<style scoped>` |
 | `mount()` seems to run twice | Each `renderTo()` creates a new instance; re-render alone does not re-run `mount()` |
+| `row.state` is undefined after `renderTo()` | The call returns a Promise. `const row = await Jslade.renderTo(...)` |
+| `Async before("component:request") is not awaited` | Fetch from `before('component:resolve')`. `component:request` stays synchronous |
 | Infinite update loop | Do not assign `state` unconditionally inside `updated()` |
 | `receive` fires many times | Subscribe in `mount()`, not `updated()` — each call adds a listener |
 | Empty `get()` is `undefined` | The name was never `send` or was `clear()`; pass a fallback: `get('light')` |

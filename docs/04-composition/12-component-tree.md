@@ -70,8 +70,10 @@ Jslade.start()
 </script>
 ```
 
-Both components must be registered before `start()` because the parent template references
-`demo/showcase-chip` through `@component`.
+Register both names yourself, or answer `component:resolve` when `start()` asks.
+The literal `@component('demo/showcase-chip')` is requested before paint, after the
+parent source is in memory. A dynamic `@component(expr)` is not: that child must
+already be registered. See [Engine events](../05-integration/19-engine-events.md).
 
 ### Legacy format
 

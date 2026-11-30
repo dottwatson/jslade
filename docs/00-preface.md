@@ -63,7 +63,8 @@ Part I through VIII in order.
 - Placeholders use a closing **`</jslade>`** tag, never self-closing form.
 - Event handlers call **`this.methodName()`** — loop variables from `@foreach` are not in
   scope at click time; use `data-*` attributes instead.
-- **`Jslade.start()`** is always required — nothing mounts until you call it.
+- **`Jslade.start()`** is always required — nothing mounts until you call it. It returns
+  a Promise. A page whose components are already registered is mounted in the same turn.
 
 ---
 

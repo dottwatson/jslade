@@ -13,16 +13,20 @@
 const html = Jslade.render('demo/showcase', { title: 'Preview' })
 preview.innerHTML = html
 
-const board = Jslade.renderTo('#app', 'demo/showcase', { title: 'Live board' })
+const board = await Jslade.renderTo('#app', 'demo/showcase', { title: 'Live board' })
 board.state.title = 'Updated title'
 board.unmount()
 ```
+
+`renderTo()` returns a Promise of the instance. A component that is already
+registered is mounted before the call returns. `await` is how you hold the
+instance, and how you wait if `component:resolve` has to fetch the name.
 
 **Detached instances:** pass `null` as the container to create an instance before choosing
 where to mount it:
 
 ```js
-const widget = Jslade.renderTo(null, 'demo/showcase', { title: 'Floating' })
+const widget = await Jslade.renderTo(null, 'demo/showcase', { title: 'Floating' })
 widget.renderTo('#sidebar')
 ```
 

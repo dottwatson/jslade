@@ -42,7 +42,11 @@ markup + script  →  compile (lazy)  →  render function  →  DOM patch
    picked up by `scanDOM()`. Registration stores source; it does **not** compile yet.
    The first use compiles that stored source. A name already registered is never replaced.
 3. **Mount** — `Jslade.start()` finds `<jslade name="cart/item">` placeholders (or you call
-   `Jslade.renderTo()`). First use triggers **compile**, then **render** into the placeholder.
+   `Jslade.renderTo()`). If that name is missing, `component:resolve` runs first, then
+   the same call for each literal `@component('name')` child, and only then the engine
+   paints. A name already in memory skips that step and mounts in the same turn.
+   First use triggers **compile**, then **render** into the placeholder.
+   `start()`, `mountAll()`, and `renderTo()` return a Promise.
 4. **Update** — user interaction or external code writes to `instance.state` → template
    re-runs → DOM morph → `updated()` hook (not `mount()` again).
 5. **Teardown** — `unmount()` / `remove()`, a child discarded by morph, or the mount node

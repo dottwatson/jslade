@@ -9,9 +9,11 @@ One-page reference. Narrative guides live in Parts I–VIII.
 ```js
 Jslade.import({ 'name': '<noembed …>…</noembed>' })
 Jslade.hasComponent('name')       // registered or compiled
-Jslade.start()                    // required
+Jslade.start()                    // required; returns a Promise
 Jslade.start({ dev: true, root: el })
-await Jslade.startAsync()         // when before() handlers are async
+const row = await Jslade.renderTo('#slot', 'name', props)
+// start / mountAll / renderTo mount in the same turn when nothing is fetched.
+// await reads the return value and waits for component:resolve.
 ```
 
 ---
@@ -19,15 +21,17 @@ await Jslade.startAsync()         // when before() handlers are async
 ## Engine events
 
 ```js
-Jslade.before('component:request', async ({ name, state }) => { … })
+Jslade.before('component:resolve', (request) => fetch(url).then(…))  // missing names only
+Jslade.before('component:request', ({ name, state }) => { … })       // sync; every use
 Jslade.after('mount', ({ instance }) => { … })
 Jslade.once('compile', ({ name }) => { … })
 Jslade.off('mount', fn)
 
 // before: return false (===) blocks the action
+// only component:resolve may return a Promise
 ```
 
-Events: `component:request`, `compile`, `mount`, `unmount`, `resource:load`,
+Events: `component:request`, `component:resolve`, `compile`, `mount`, `unmount`, `resource:load`,
 `directive:register`, `wire:send`, `wire:subscribe`, `wire:unsubscribe`.
 
 Details: [Engine events](../05-integration/19-engine-events.md).
