@@ -1,0 +1,52 @@
+name: Sync wiki from docs
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - 'docs/**'
+            - 'scripts/sync-wiki.mjs'
+            - '.github/workflows/sync-wiki.yml'
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: sync-wiki
+    cancel-in-progress: false
+
+jobs:
+    sync-wiki:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  persist-credentials: false
+
+            - name: Clone wiki
+              env:
+                  WIKI_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.wiki.git
+              run: |
+                  set -euo pipefail
+                  git clone "$WIKI_URL" wiki-repo
+
+            - name: Build wiki pages
+              run: |
+                  set -euo pipefail
+                  find wiki-repo -maxdepth 1 -name '*.md' -delete
+                  node scripts/sync-wiki.mjs wiki-repo
+
+            - name: Push wiki
+              working-directory: wiki-repo
+              run: |
+                  set -euo pipefail
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add -A
+                  if git diff --staged --quiet; then
+                    echo "Wiki already up to date"
+                    exit 0
+                  fi
+                  git commit -m "Sync docs from ${{ github.sha }}"
+                  git push origin HEAD

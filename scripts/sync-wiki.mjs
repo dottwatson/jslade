@@ -157,13 +157,10 @@ const homeLines = [
 ]
 
 if (localMode) {
-    homeLines.push(
-        '> Local preview — edit source files in `package/docs/`, then run `npm run wiki:preview`.',
-        ''
-    )
+    homeLines.push('> Local preview — edit source files in `package/docs/`, then run `npm run wiki:preview`.', '')
 } else {
     homeLines.push(
-        `These wiki pages are **synced automatically** from [\`docs/\`](https://github.com/dottwatson/jslade/tree/main/package/docs) in the main repository — edit there, not in the wiki UI.`,
+        `These wiki pages are **synced automatically** from [\`docs/\`](https://github.com/dottwatson/jslade/tree/main/docs) in the main repository — edit there, not in the wiki UI.`,
         ''
     )
 }
@@ -205,10 +202,7 @@ homeLines.push(
 fs.writeFileSync(path.join(wikiRoot, 'Home.md'), homeLines.join('\n'))
 console.log('Home.md written')
 
-const sidebarLines = [
-    localMode ? `### ${pageLink({ wiki: 'Home', text: 'Home' })}` : '### [[Home]]',
-    '',
-]
+const sidebarLines = [localMode ? `### ${pageLink({ wiki: 'Home', text: 'Home' })}` : '### [[Home]]', '']
 
 for (const section of book.sections) {
     sidebarLines.push(`**${section.title}**`)
