@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Jslade } from '../../src/jslade/engine.js'
 
 function compileAndRender(name, def, data = {}) {
-    Jslade.compile(name, def)
+    Jslade.import({ [name]: def })
     return Jslade.render(name, data)
 }
 

@@ -38,9 +38,9 @@ markup + script  →  compile (lazy)  →  render function  →  DOM patch
 
 1. **Definition** — a `<noembed name="cart/item">` block with optional `<script>`,
    `<style scoped>`, and `<template>`.
-2. **Registration** — `Jslade.import({ 'cart/item': rawSource })`, in-page `<noembed>` picked
-   up by `scanDOM()`, or `Jslade.compile()` at runtime. Registration stores source; it does
-   **not** compile yet.
+2. **Registration** — `Jslade.import({ 'cart/item': rawSource })`, or an in-page `<noembed>`
+   picked up by `scanDOM()`. Registration stores source; it does **not** compile yet.
+   The first use compiles that stored source. A name already registered is never replaced.
 3. **Mount** — `Jslade.start()` finds `<jslade name="cart/item">` placeholders (or you call
    `Jslade.renderTo()`). First use triggers **compile**, then **render** into the placeholder.
 4. **Update** — user interaction or external code writes to `instance.state` → template

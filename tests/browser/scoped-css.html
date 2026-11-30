@@ -33,9 +33,13 @@
                 return getComputedStyle(el).color
             }
 
+            function defineComponent(name, def) {
+                Jslade.import({ [name]: def })
+            }
+
             // ── scoped CSS applies when <style scoped> + style-scoped match ─────
             {
-                Jslade.compile('css/scoped-ok', {
+                defineComponent('css/scoped-ok', {
                     script: 'props({})',
                     markup: '<div style-scoped class="scoped-box">ok</div>',
                     scopedStyles: '.scoped-box { color: rgb(200, 50, 50); }',
@@ -57,7 +61,7 @@
 
             // ── without style-scoped: rules compile but do not apply (silent failure) ─
             {
-                Jslade.compile('css/scoped-silent', {
+                defineComponent('css/scoped-silent', {
                     script: 'props({})',
                     markup: '<div class="plain-box">plain</div>',
                     scopedStyles: '.plain-box { color: rgb(200, 50, 50); }',
@@ -79,7 +83,7 @@
 
             // ── plain <style> without scoped is ignored (no global injection) ─────
             {
-                Jslade.compile('css/global-ignored', {
+                defineComponent('css/global-ignored', {
                     script: 'props({})',
                     markup: '<div style-scoped class="global-box">g</div>',
                     scopedStyles: '.global-box { color: rgb(200, 50, 50); }',
@@ -87,7 +91,7 @@
                 })
 
                 // Replace scopedStyles path — compile() already ran; use fresh template without scoped tag semantics
-                Jslade.compile('css/no-scoped-tag', {
+                defineComponent('css/no-scoped-tag', {
                     script: 'props({})',
                     markup: '<div class="orphan-box">orphan</div>',
                     scopedStyles: '',

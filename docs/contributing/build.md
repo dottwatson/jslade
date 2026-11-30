@@ -270,7 +270,7 @@ See **`tests/README.md`** for layout and how to add cases.
 
 | Path | Entry | Used by |
 |------|--------|---------|
-| **AST (default)** | `compileMarkupToAst()` | `Jslade.compile()`, all live components |
+| **AST (default)** | `compileMarkupToAst()` | First use of a registered component |
 | **String emitter (legacy export)** | `compileMarkupSource()` | Advanced tooling; emits a JS function body via `handlerFn` + `createDirectiveContext` |
 
 Both paths share the same directive registry. **`compileMarkupSource()`** is exported for low-level experiments — production templates always use the AST pipeline. Tests: `tests/unit/markup-legacy.test.js`.

@@ -150,16 +150,20 @@ Object.assign(Jslade, {
         setWireDebug(value)
     },
 
-    compile(name, def) {
-        if (!def) def = this._sourceComponents[name]
+    /**
+     * Compiles the source already stored for `name`. Never replaces a compiled
+     * component and never accepts a definition from the caller.
+     */
+    _compileStored(name) {
+        if (this.compiledComponents[name]) return
+        const def = this._sourceComponents[name]
         if (!def) return
-        const compiledTemplate = compileTemplateDef(name, def, directiveRegistry, Jslade)
-        if (compiledTemplate) {
-            if (def.origin) compiledTemplate.origin = def.origin
-            this.compiledComponents[name] = compiledTemplate
-            delete this._sourceComponents[name]
-            this._removeDomTemplate(name)
-        }
+        const compiledTemplate = compileTemplateDef(name, def, directiveRegistry, this)
+        if (!compiledTemplate || this.compiledComponents[name]) return
+        if (def.origin) compiledTemplate.origin = def.origin
+        this.compiledComponents[name] = compiledTemplate
+        delete this._sourceComponents[name]
+        this._removeDomTemplate(name)
     },
 
     /**
@@ -294,48 +298,6 @@ Object.assign(Jslade, {
             scopedStyles: styleMatch ? styleMatch[1].trim() : '',
             markup,
             scopeTargets: hasScopedStyleTag && markup.indexOf('style-scoped') !== -1,
-        }
-    },
-
-    _extractTemplateDef(element) {
-        const scriptEl = element.querySelector('script')
-        const scopedStyleEl = element.querySelector('style[scoped]')
-        const styleEl = scopedStyleEl || element.querySelector('style')
-        const markupEl = element.querySelector('template')
-        const isScoped = !!scopedStyleEl
-
-        if (!markupEl) return null
-        if (markupEl.getAttribute('name')) return null
-        if (markupEl.content.querySelector('template')) return null
-
-        const script = scriptEl ? scriptEl.textContent.trim() : ''
-        const scopedStyles = styleEl ? styleEl.textContent.trim() : ''
-        const markup = Array.from(markupEl.content.childNodes)
-            .map(function (n) {
-                return n.nodeType === 3 ? n.textContent : n.outerHTML || ''
-            })
-            .join('')
-            .trim()
-
-        return {
-            script,
-            scopedStyles,
-            markup,
-            scopeTargets: isScoped && markup.indexOf('style-scoped') !== -1,
-        }
-    },
-
-    _compileTemplate(name, fragment) {
-        const def = this._extractTemplateDef(fragment)
-        this.compile(name, def)
-
-        const scopedStyles = def.scopedStyles
-        const isScoped = def.scopeTargets
-        if (!isScoped && scopedStyles && typeof document !== 'undefined') {
-            const styleTag = document.createElement('style')
-            styleTag.setAttribute('data-template', name)
-            styleTag.textContent = scopedStyles
-            document.head.appendChild(styleTag)
         }
     },
 

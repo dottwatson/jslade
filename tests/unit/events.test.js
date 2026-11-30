@@ -13,7 +13,10 @@ function createApi() {
     return {
         compiledComponents: {},
         _sourceComponents: {},
-        compile(name, def) {
+        _compileStored(name) {
+            if (this.compiledComponents[name]) return
+            const def = this._sourceComponents[name]
+            if (!def) return
             this.compiledComponents[name] = { name, origin: def.origin || null, rawSource: def }
             delete this._sourceComponents[name]
         },
@@ -65,7 +68,7 @@ describe('engine events', () => {
         assert.equal(hasComponent(api, 'demo/x'), false)
         api._sourceComponents['demo/x'] = { origin: 'import' }
         assert.equal(hasComponent(api, 'demo/x'), true)
-        api.compile('demo/x', api._sourceComponents['demo/x'])
+        api._compileStored('demo/x')
         assert.equal(hasComponent(api, 'demo/x'), true)
         assert.equal(hasComponent(api, '\\demo\\x\\'), true)
     })

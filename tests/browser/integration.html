@@ -30,6 +30,10 @@
 
             const tick = () => new Promise((r) => setTimeout(r, 0))
 
+            function defineComponent(name, def) {
+                Jslade.import({ [name]: def })
+            }
+
             async function run() {
                 // import + start + placeholder
                 {
@@ -54,7 +58,7 @@
 
                 // render() static HTML
                 {
-                    Jslade.compile('int/static', {
+                    defineComponent('int/static', {
                         script: 'props({ x: 1 })',
                         markup: '<span>{{ x }}</span>',
                         scopedStyles: '',
@@ -67,7 +71,7 @@
 
                 // reactive update via renderTo
                 {
-                    Jslade.compile('int/live', {
+                    defineComponent('int/live', {
                         script: 'props({ n: 0 })',
                         markup: '<b class="n">{{ n }}</b>',
                         scopedStyles: '',
@@ -83,13 +87,13 @@
 
                 // Wire between instances (receiver must mount before sender)
                 {
-                    Jslade.compile('int/wire-a', {
+                    defineComponent('int/wire-a', {
                         script: 'mount(function() { this.wire("int/chan").send({ from: "a" }) })',
                         markup: '<i>a</i>',
                         scopedStyles: '',
                         scopeTargets: false,
                     })
-                    Jslade.compile('int/wire-b', {
+                    defineComponent('int/wire-b', {
                         script: 'props({ msg: "" })\nmount(function() { this.wire("int/chan").receive(function(d) { this.msg = d.from }) })',
                         markup: '<i>{{ msg }}</i>',
                         scopedStyles: '',
@@ -107,13 +111,13 @@
 
                 // last send is readable; late receive is replayed; clear empties without notify
                 {
-                    Jslade.compile('int/theme-set', {
+                    defineComponent('int/theme-set', {
                         script: 'mount(function() { this.wire("int/theme").send("dark") })',
                         markup: '<i></i>',
                         scopedStyles: '',
                         scopeTargets: false,
                     })
-                    Jslade.compile('int/theme-late', {
+                    defineComponent('int/theme-late', {
                         script: 'props({ theme: "" })\nmount(function() { this.wire("int/theme").receive(function(v) { this.theme = v }) })',
                         markup: '<i></i>',
                         scopedStyles: '',
@@ -146,14 +150,14 @@
 
                 // localWire stays inside one parent tree
                 {
-                    Jslade.compile('int/chip', {
+                    defineComponent('int/chip', {
                         script:
                             'props({ taskId: 0 })\nfunction ping() { this.parent.localWire("ping").send({ id: this.taskId }) }',
                         markup: '<i></i>',
                         scopedStyles: '',
                         scopeTargets: false,
                     })
-                    Jslade.compile('int/board', {
+                    defineComponent('int/board', {
                         script: 'props({ last: 0 })\nmount(function() { this.localWire("ping").receive(function(d) { this.last = d.id }) })',
                         markup: '@component("int/chip", { taskId: 7 })',
                         scopedStyles: '',
@@ -178,7 +182,7 @@
 
                 // removing a mounted node unmounts the instance; a move does not
                 {
-                    Jslade.compile('int/detach', {
+                    defineComponent('int/detach', {
                         script:
                             'props({ n: 0 })\n' +
                             'unmount(function () { window.__detach = (window.__detach || 0) + 1 })',
@@ -186,13 +190,13 @@
                         scopedStyles: '',
                         scopeTargets: false,
                     })
-                    Jslade.compile('int/detach-child', {
+                    defineComponent('int/detach-child', {
                         script: 'unmount(function () { window.__detachChild = (window.__detachChild || 0) + 1 })',
                         markup: '<em class="detach-child">c</em>',
                         scopedStyles: '',
                         scopeTargets: false,
                     })
-                    Jslade.compile('int/detach-parent', {
+                    defineComponent('int/detach-parent', {
                         script: 'unmount(function () { window.__detachParent = (window.__detachParent || 0) + 1 })',
                         markup: '<div>@component(\'int/detach-child\')</div>',
                         scopedStyles: '',

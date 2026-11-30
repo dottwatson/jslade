@@ -24,8 +24,9 @@ for organising sources and for editor syntax highlighting. Your backend or build
 scan any file format you choose.
 
 Nothing mounts until you call **`Jslade.start()`** (or the alias **`Jslade.bootstrap()`**).
-Use **`Jslade.renderTo()`** only after the template is registered — via **`import()`**,
-in-page **`<noembed>`**, or **`compile()`**. There is no autostart.
+Use **`Jslade.renderTo()`** only after the template is registered — via **`import()`** or
+an in-page **`<noembed>`**. There is no autostart. Compilation is internal and runs on
+first use. A name already registered is never replaced.
 
 ---
 
@@ -387,24 +388,31 @@ state updates before it is attached to the document.
 
 ---
 
-## Method 5 — `Jslade.compile()` at runtime
+## Compilation
 
-When you generate a component entirely in JavaScript without a file on disk:
+Compilation is not a public call. The first **`render()`**, **`renderTo()`**, or `<jslade>`
+mount compiles the source already stored by **`import()`** or **`scanDOM()`**. If that name
+is already compiled, the stored definition stays. Nothing in the public API swaps one
+component body for another.
+
+A component that exists only in JavaScript is still registered with **`import()`**, passing
+the parts instead of a `<noembed>` string:
 
 ```js
-Jslade.compile('dynamic/banner', {
-    script: 'props({ text: "" })',
-    markup: '<p>{{ text }}</p>',
-    scopedStyles: '',
-    scopeTargets: false,
+Jslade.import({
+    'dynamic/banner': {
+        script: 'props({ text: "" })',
+        markup: '<p>{{ text }}</p>',
+        scopedStyles: '',
+        scopeTargets: false,
+    },
 })
 
 const banner = Jslade.renderTo('#slot', 'dynamic/banner', { text: 'Sale today' })
 ```
 
-**`compile()`** compiles immediately and **replaces** any existing compiled definition
-with the same name. Only **`import()`** is idempotent (first registration wins). Prefer
-`*.jsd` files (or your team’s convention) for anything maintained by hand.
+A second **`import()`** of `dynamic/banner` does nothing. Prefer `*.jsd` files (or your
+team’s convention) for anything maintained by hand.
 
 ---
 
@@ -523,7 +531,7 @@ server map must win.
 | Production site with sources on disk | Server embeds JSON map → `import()` → `start()` |
 | Prototype or docs page | In-page `<noembed>` → `start()` only |
 | Admin panel loading a widget via fetch | `import()` new templates once → `renderTo()` |
-| Single widget controlled entirely in JS | `import()` or `compile()` → `renderTo()` |
+| Single widget controlled entirely in JS | `import()` with a source string or an object → `renderTo()` |
 | List of rows rendered server-side as HTML strings | `render()` per row (no registration of mount) OR one parent `<jslade>` with data props |
 
 ---

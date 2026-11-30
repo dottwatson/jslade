@@ -16,7 +16,7 @@ Lists compiled templates (`Jslade.compiledComponents` / `Jslade.list()`). Each e
 
 Read-only. Missing sections show `(empty)`.
 
-Templates from `compile()` or `import()` show full source when available; otherwise metadata
+Templates registered with `import()` show full source when available; otherwise metadata
 only.
 
 Use this tab to verify **lazy compile** ran and markup matches what you expect after editing

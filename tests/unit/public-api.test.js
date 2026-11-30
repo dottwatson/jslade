@@ -22,7 +22,7 @@ describe('public API exports', () => {
         assert.equal(typeof Jslade.bootstrap, 'function')
         assert.equal(typeof Jslade.render, 'function')
         assert.equal(typeof Jslade.renderTo, 'function')
-        assert.equal(typeof Jslade.compile, 'function')
+        assert.equal(Jslade.compile, undefined)
         assert.equal(typeof Jslade.directive, 'function')
         assert.equal(typeof Jslade.wire, 'function')
         assert.equal(typeof Jslade.loadResources, 'function')
@@ -42,6 +42,30 @@ describe('public API exports', () => {
         assert.equal(typeof parseDirectiveToken, 'function')
         assert.equal(typeof parseForeachExpression, 'function')
         assert.equal(typeof readBalancedParentheses, 'function')
+    })
+})
+
+describe('stored component definitions', () => {
+    it('does not replace a component that is already compiled', () => {
+        Jslade.import({
+            'unit/lock': {
+                script: 'props({ v: "a" })',
+                markup: '<i>{{ v }}</i>',
+                scopedStyles: '',
+                scopeTargets: false,
+            },
+        })
+        assert.equal(Jslade.render('unit/lock', {}), '<i>a</i>')
+        const compiled = Jslade.compiledComponents['unit/lock']
+        Jslade._sourceComponents['unit/lock'] = {
+            script: 'props({ v: "b" })',
+            markup: '<b>{{ v }}</b>',
+            scopedStyles: '',
+            scopeTargets: false,
+        }
+        Jslade._compileStored('unit/lock')
+        assert.equal(Jslade.compiledComponents['unit/lock'], compiled)
+        assert.equal(Jslade.render('unit/lock', {}), '<i>a</i>')
     })
 })
 

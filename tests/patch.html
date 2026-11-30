@@ -70,7 +70,7 @@
             }
 
             function define(name, script, markup) {
-                Jslade.compile(name, { script, markup, scopedStyles: '', scopeTargets: false })
+                Jslade.import({ [name]: { script, markup, scopedStyles: '', scopeTargets: false } })
             }
 
             window.__log = []

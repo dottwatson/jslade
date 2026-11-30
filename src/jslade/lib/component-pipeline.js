@@ -91,7 +91,7 @@ export function compileWithEventsSync(api, name, def) {
     if (allowed === false) return null
 
     const started = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
-    api.compile(name, def)
+    api._compileStored(name)
     const compiled = api.compiledComponents[name] || null
 
     if (compiled) {
@@ -127,7 +127,7 @@ export async function compileWithEvents(api, name, def, options) {
     if (allowed === false) return null
 
     const started = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
-    api.compile(name, def)
+    api._compileStored(name)
     const compiled = api.compiledComponents[name] || null
 
     if (compiled) {

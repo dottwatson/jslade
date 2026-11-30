@@ -30,8 +30,12 @@
 
             const tick = () => new Promise((r) => setTimeout(r, 0))
 
+            function defineComponent(name, def) {
+                Jslade.import({ [name]: def })
+            }
+
             async function run() {
-                Jslade.compile('stmt/runtime', {
+                defineComponent('stmt/runtime', {
                     script:
                         'props({ total: 0, err: "", steps: 0 })\n' +
                         'function runFor() {\n' +

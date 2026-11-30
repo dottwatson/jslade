@@ -33,8 +33,12 @@
 
             const tick = () => new Promise((r) => setTimeout(r, 20))
 
+            function defineComponent(name, def) {
+                Jslade.import({ [name]: def })
+            }
+
             async function run() {
-                Jslade.compile('dbg/wire', {
+                defineComponent('dbg/wire', {
                     script:
                         "props({ n: 0 })\n" +
                         "mount(function() {\n" +
