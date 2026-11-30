@@ -46,7 +46,7 @@ Jslade.wire('theme').receive(function (value) { … })
 
 Two parent instances do not share `localWire` names. They do share `wire('theme')`.
 
-Subscribe in **`mount()`**, not `updated()` — each `receive` adds a listener. Subscriptions opened through **`this.wire` / `this.localWire`** are released on **`unmount()`**. `Jslade.wire(…).receive()` from page script is not: keep the unsubscribe function it returns.
+Subscribe in **`mount()`**, not `updated()` — each `receive` adds a listener. Subscriptions opened through **`this.wire` / `this.localWire`** are released on **`unmount()`**, including when the mount node or an ancestor is removed from the document. `Jslade.wire(…).receive()` from page script is not: keep the unsubscribe function it returns.
 
 Enable traffic logging during development:
 

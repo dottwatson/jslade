@@ -30,6 +30,15 @@ Call **`start()` again** after you inject new `<jslade>` placeholders via AJAX. 
 idempotent for definitions already registered; it mounts any placeholder that does not yet
 have a live instance attached.
 
+Removing a mounted node from the document — the placeholder itself, or an ancestor —
+runs **`unmount()`** on that instance and on every instance inside it. Wires, the live
+registry and child instances are released. A node the morph only moves stays mounted,
+because it is back in the document before the check runs. Putting the same element back
+later does not remount it: **`.component`** still points at the dead instance, so call
+**`start()`** / **`mountAll()`** on new placeholder elements. Clearing **`innerHTML`** on
+the element you passed to **`renderTo()`** does not retire that root, because the mount
+node never leaves the document. Remove that element, or call **`unmount()`**.
+
 ---
 
 

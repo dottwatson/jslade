@@ -65,7 +65,7 @@ Details: [Engine events](../05-integration/19-engine-events.md).
 |-----|---------|
 | `props({ … })` | Default reactive state |
 | `use({ … })` | Bind outer helpers into template |
-| `mount` / `updated` / `unmount` | Lifecycle (live instances only) |
+| `mount` / `updated` / `unmount` | Lifecycle (live instances only). `unmount` also runs when the mount node or an ancestor leaves the document |
 | `this.prop` | Shorthand for `this.state.prop` |
 
 Methods: **`function name() { }`** only — not `const name = () => {}`.

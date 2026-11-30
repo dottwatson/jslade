@@ -64,7 +64,10 @@ Hooks run only on **live** instances created through `<jslade>` or `renderTo()`.
 | `updated(fn)` | After each re-render | Every update; not on first paint |
 | `unmount(fn)` | Before the instance is destroyed | Once per instance |
 
-| `unmount(fn)` | Before the instance is destroyed | Once per instance |
+The `unmount` hook also runs when the mount node or an ancestor leaves the document
+(another script replaces a panel, for example). It runs once. In that case the node is
+already out of the document, so layout reads inside the hook see a detached element.
+`remove()` / `unmount()` from your own code still run the hook while the node is connected.
 
 Hooks do not take Wire helpers as arguments. Use **`this.wire`** / **`this.localWire`** (see below).
 

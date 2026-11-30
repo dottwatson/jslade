@@ -315,6 +315,10 @@ instance.state.quantity = 5   // DOM updates
 instance.unmount()
 ```
 
+Removing the mount node, or an ancestor, from the document runs the same `unmount()`
+(children, hook, Wire, registry). New `<jslade>` tags still need `start()` or `mountAll()`.
+Clearing `innerHTML` on the `renderTo()` element does not retire that root.
+
 ---
 
 ## Custom directives

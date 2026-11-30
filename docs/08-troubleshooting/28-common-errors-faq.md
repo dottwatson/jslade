@@ -39,7 +39,9 @@ block.
 **Component works once but not after AJAX navigation.** New placeholders need
 **`Jslade.start({ root: container })`** or **`Jslade.mountAll(container)`** after the HTML
 is inserted. Definitions already in memory do not need to be imported again unless names
-changed.
+changed. The previous instances unmount by themselves when their nodes leave the document.
+They stay alive if you clear **`innerHTML`** on the **`renderTo()`** container instead of
+removing that element.
 
 **Styles missing on a scoped component.** Scoped CSS requires both `<style scoped>` in the
 file and the **`style-scoped`** attribute on the markup root inside the template block.

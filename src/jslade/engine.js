@@ -111,6 +111,8 @@ Object.assign(Jslade, {
      * Mount entry point (like Vue's `.mount()`): scans for in-page templates, then mounts
      * every `<jslade name="...">` placeholder. Call explicitly after `import()` or when
      * injecting markup over AJAX. Idempotent — safe to call again.
+     * Removing a mounted node from the document unmounts that instance; new
+     * placeholders still need `start()` or `mountAll()`.
      */
     start(opts) {
         return autostart.start(opts)

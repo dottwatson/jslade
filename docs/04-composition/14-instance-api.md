@@ -44,9 +44,15 @@ After **`renderTo()`** or **`start()`**, the root instance is available on the m
 | `instance.wire(name)` | Public channel handle (`send` / `receive` / `get` / `clear`) |
 | `instance.localWire(name)` | Per-instance channel handle; children use `this.parent.localWire(name)` |
 | `instance.loadResources(entries)` | Lazy-load JS/CSS; same cache as `Jslade.loadResources` |
-| `instance.remove()` | Remove the container from the DOM (does not run lifecycle hooks) |
+| `instance.remove()` | Same as `unmount()` |
 | `instance.renderTo(target)` | Append detached container to a DOM node |
 | `instance.parent` / `instance.children` | Parent/child tree from `@component` |
+
+**`unmount()`** also runs when the mount node, or an ancestor, is removed from the document.
+Children unmount first, then the hook, then Wire subscriptions and the registry entry.
+In that path the hook sees the node already detached. **`remove()`** / **`unmount()`** called
+by you run the hook while the node is still connected, and detach it afterwards. A morph
+move does not unmount. Inserting the same element again does not create a new instance.
 
 **`Jslade.wire(name)`** is the public-square handle from outside a component — same
 `send` / `receive` / `get` / `clear` as `instance.wire(name)`. There is no `Jslade.localWire`.

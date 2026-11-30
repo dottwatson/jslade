@@ -133,7 +133,7 @@ this.loadResources({
 6. `global` is checked on **every** success path (`test`, DOM hit, network).
 7. Failure or timeout **drops that cache key** so a later call can retry. A tag **this**
    call inserted is removed on `error`. Tags that were already on the page stay.
-8. **`unmount()` does not remove** scripts or styles.
+8. **`unmount()` does not remove** scripts or styles. That includes the `unmount()` that runs when the mount node leaves the document.
 
 With `Jslade.start({ dev: true })`, the console logs cache hits versus network inserts.
 

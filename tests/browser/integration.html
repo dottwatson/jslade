@@ -176,6 +176,73 @@
                     assert(boardB.state.last === 7, 'sibling tree does not see the other localWire')
                 }
 
+                // removing a mounted node unmounts the instance; a move does not
+                {
+                    Jslade.compile('int/detach', {
+                        script:
+                            'props({ n: 0 })\n' +
+                            'unmount(function () { window.__detach = (window.__detach || 0) + 1 })',
+                        markup: '<span class="detach">{{ n }}</span>',
+                        scopedStyles: '',
+                        scopeTargets: false,
+                    })
+                    Jslade.compile('int/detach-child', {
+                        script: 'unmount(function () { window.__detachChild = (window.__detachChild || 0) + 1 })',
+                        markup: '<em class="detach-child">c</em>',
+                        scopedStyles: '',
+                        scopeTargets: false,
+                    })
+                    Jslade.compile('int/detach-parent', {
+                        script: 'unmount(function () { window.__detachParent = (window.__detachParent || 0) + 1 })',
+                        markup: '<div>@component(\'int/detach-child\')</div>',
+                        scopedStyles: '',
+                        scopeTargets: false,
+                    })
+
+                    window.__detach = 0
+                    const live = document.createElement('div')
+                    document.getElementById('stage').appendChild(live)
+                    const kept = Jslade.renderTo(live, 'int/detach', { n: 1 })
+                    kept.state.n = 4
+                    await tick()
+                    assert(live.querySelector('.detach').textContent === '4', 're-render keeps the instance mounted')
+                    assert(window.__detach === 0, 're-render does not unmount')
+
+                    const park = document.createElement('div')
+                    document.getElementById('stage').appendChild(park)
+                    park.appendChild(live)
+                    await tick()
+                    assert(window.__detach === 0, 'moving the mount node does not unmount')
+                    assert(!kept._unmounted, 'moved instance stays live')
+
+                    window.__detach = 0
+                    window.__detachChild = 0
+                    window.__detachParent = 0
+                    const panel = document.createElement('div')
+                    document.getElementById('stage').appendChild(panel)
+                    panel.innerHTML =
+                        '<jslade name="int/detach"></jslade><jslade name="int/detach-parent"></jslade>'
+                    Jslade.mountAll(panel)
+                    const root = panel.querySelector('jslade[name="int/detach"]').component
+                    const parent = panel.querySelector('jslade[name="int/detach-parent"]').component
+                    assert(parent.children.length === 1, 'child instance is mounted inside the panel')
+
+                    panel.innerHTML = '<p>next</p>'
+                    await tick()
+                    assert(window.__detach === 1, 'replaced placeholder unmounts once')
+                    assert(window.__detachParent === 1, 'replaced parent unmounts')
+                    assert(window.__detachChild === 1, 'child inside a removed parent unmounts')
+                    assert(root._unmounted && parent._unmounted, 'removed instances are marked unmounted')
+                    const left = Jslade.instances()
+                    assert(!(left['int/detach'] || []).includes(root), 'removed root leaves the registry')
+                    assert(!(left['int/detach-parent'] || []).includes(parent), 'removed parent leaves the registry')
+                    assert(!(left['int/detach-child'] || []).length, 'removed child leaves the registry')
+
+                    kept.unmount()
+                    await tick()
+                    assert(window.__detach === 2, 'explicit unmount runs the hook once')
+                }
+
                 // bootstrap alias
                 {
                     assert(typeof Jslade.bootstrap === 'function', 'bootstrap() is exported')

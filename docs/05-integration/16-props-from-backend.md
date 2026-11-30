@@ -103,7 +103,7 @@ See [Registering components — AJAX patterns](./15-registering-components.md).
 | Props seem ignored | Check attribute name is `props`; validate JSON quoting in HTML |
 | Keys do not match script | Names in JSON must match `props({ … })` keys |
 | Huge props blob | Pass ids and fetch detail in `mount()` instead of serializing entire graphs |
-| Stale data after navigation | New placeholder needs new mount or explicit `state` writes |
+| Stale data after navigation | New placeholder needs new mount or explicit `state` writes. The previous instance unmounts when its element leaves the document |
 
 During development, inspect live values in the debug bar **Components → State** panel
 ([Components tab](../07-debug-bar/22-components-tab.md)).

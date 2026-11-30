@@ -45,6 +45,9 @@ markup + script  →  compile (lazy)  →  render function  →  DOM patch
    `Jslade.renderTo()`). First use triggers **compile**, then **render** into the placeholder.
 4. **Update** — user interaction or external code writes to `instance.state` → template
    re-runs → DOM morph → `updated()` hook (not `mount()` again).
+5. **Teardown** — `unmount()` / `remove()`, a child discarded by morph, or the mount node
+   (or an ancestor) leaving the document. The same teardown runs in every case: children,
+   the `unmount()` hook, Wire subscriptions, then the live registry.
 
 ```
 load jslade.min.js

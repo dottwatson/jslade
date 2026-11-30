@@ -6,6 +6,7 @@ import { parseObjectLiteral } from '../ast/parse-expr.js'
 import { evalExpression } from '../ast/eval-expr.js'
 import { tagComponentOrigin } from '../lib/component-meta.js'
 import { requestComponentSync, requestComponent } from '../lib/component-pipeline.js'
+import { watchDetachedInstances } from './detached.js'
 
 const MOUNT_TAG = 'jslade'
 const STYLE_ID = 'jslade-mount-style'
@@ -161,6 +162,7 @@ export function createAutostart(Jslade) {
         if (opts.dev === true) Jslade.dev = true
         if (opts.showChannels) Jslade.wireDebug = true
 
+        watchDetachedInstances()
         loadDefinitions()
 
         if (opts.mount === false) return []
@@ -173,6 +175,7 @@ export function createAutostart(Jslade) {
         if (opts.dev === true) Jslade.dev = true
         if (opts.showChannels) Jslade.wireDebug = true
 
+        watchDetachedInstances()
         loadDefinitions()
 
         if (opts.mount === false) return []

@@ -35,7 +35,7 @@ Sync `start()` / `renderTo()` throw if a `before` listener returns a Promise.
 | `component:request` | A component name is needed (`<jslade>`, `renderTo`, `@component`, `render`) | `name`, `via`, `state`, `origin`, `sourceFile` |
 | `compile` | Source is compiled into `compiledComponents` | `name`, `origin`, `sourceFile`, `ms` (after) |
 | `mount` | Live instance created and `mount()` hook runs | `name`, `via`, `instance`, `props`, `origin` |
-| `unmount` | Instance teardown | `name`, `instance`, `origin` |
+| `unmount` | Instance teardown — `unmount()` / `remove()`, a morph discard, or the mount node (or an ancestor) leaving the document. `before('unmount')` can still block it | `name`, `instance`, `origin` |
 | `resource:load` | `loadResources()` / `this.loadResources()` | `type`, `src`, `status`, `time` |
 | `directive:register` | `Jslade.directive()` / `Jslade.if()` | `name`, `type` |
 | `wire:send` | Wire message published | `channel`, `value`, `local`, `time` |

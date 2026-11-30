@@ -12,6 +12,7 @@ import {
 } from '../lib/component-pipeline.js'
 import { CHILD_ID, CHILD_KEY, Component } from './component.js'
 import { createRenderQueue } from './render-queue.js'
+import { watchDetachedInstances } from './detached.js'
 
 /**
  * Instance tree: inline @component HTML, markers, promotion, reactive re-render.
@@ -192,6 +193,7 @@ export function createLifecycle(api) {
     }
 
     function mountInstance(container, templateName, renderData, parentRef) {
+        watchDetachedInstances()
         const renderStart = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
 
         if (typeof container === 'string') {

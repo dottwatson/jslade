@@ -353,6 +353,10 @@ row.find('.qty').textContent
 row.unmount()
 ```
 
+Removing the container element from the document runs the same **`unmount()`**. Replacing
+that container's **`innerHTML`** does not: the mount node is still connected, so the root
+stays in **`Jslade.instances()`**.
+
 | Argument | Type | Purpose |
 |---|---|---|
 | `container` | Element, selector string, or `null` | Where to mount; `null` creates a detached instance |
@@ -448,6 +452,15 @@ Jslade.start({ root: container })
 
 Definitions already registered through **`import()`** do not need to be imported again.
 Only the new placeholders mount.
+
+The `<jslade>` elements that `innerHTML` just removed leave the document, so their
+instances **`unmount()`** on their own, including `@component` children. You do not call
+**`remove()`** first. New tags are new elements: they still need **`start({ root })`** or
+**`mountAll()`**. Reinserting a removed placeholder does not bring the old instance back.
+
+If the node you overwrite is itself the **`renderTo()`** container, that root stays
+alive, because the mount element is still in the page. Child instances inside it are
+released. Retire that root with **`instance.unmount()`** or by removing the element.
 
 Alternatively:
 

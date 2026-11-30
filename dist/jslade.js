@@ -4560,6 +4560,41 @@ ${def.markup || ''}
         return { enqueue }
     }
 
+    // src/jslade/lifecycle/detached.js
+    var observer = null
+    var hasDom = () => typeof document !== 'undefined' && typeof MutationObserver === 'function'
+    function watchDetachedInstances() {
+        if (observer || !hasDom() || !document.documentElement) return
+        observer = new MutationObserver(function (records) {
+            for (let i = 0; i < records.length; i++) {
+                const removed = records[i].removedNodes
+                for (let j = 0; j < removed.length; j++) releaseIfDetached(removed[j])
+            }
+        })
+        observer.observe(document.documentElement, { childList: true, subtree: true })
+    }
+    function releaseIfDetached(node) {
+        if (node.nodeType !== 1 || node.isConnected) return
+        const instances = outermostInstances(node)
+        for (let i = 0; i < instances.length; i++) instances[i].unmount()
+    }
+    function outermostInstances(root) {
+        const found = []
+        collect(root, false)
+        return found
+        function collect(node, inside) {
+            const instance = node.component
+            const live = instance && !instance._unmounted
+            if (live) {
+                if (!inside) found.push(instance)
+                return
+            }
+            for (let child = node.firstElementChild; child; child = child.nextElementSibling) {
+                collect(child, inside)
+            }
+        }
+    }
+
     // src/jslade/lifecycle/lifecycle.js
     function createLifecycle(api) {
         let _instanceSeq = 0
@@ -4704,6 +4739,7 @@ ${def.markup || ''}
             return instance
         }
         function mountInstance(container, templateName, renderData, parentRef) {
+            watchDetachedInstances()
             const renderStart = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
             if (typeof container === 'string') {
                 const selector = container
@@ -4757,7 +4793,7 @@ ${def.markup || ''}
     // src/jslade/lifecycle/autostart.js
     var MOUNT_TAG = 'jslade'
     var STYLE_ID = 'jslade-mount-style'
-    var hasDom = () => typeof document !== 'undefined'
+    var hasDom2 = () => typeof document !== 'undefined'
     function readProps(element) {
         const raw = element.getAttribute('props')
         if (!raw || !raw.trim()) return {}
@@ -4777,7 +4813,7 @@ ${def.markup || ''}
         }
     }
     function injectMountStyle() {
-        if (!hasDom() || document.getElementById(STYLE_ID)) return
+        if (!hasDom2() || document.getElementById(STYLE_ID)) return
         const style = document.createElement('style')
         style.id = STYLE_ID
         style.textContent = `${MOUNT_TAG}{display:contents}`
@@ -4826,7 +4862,7 @@ ${def.markup || ''}
             return imported
         }
         function loadDefinitions() {
-            if (hasDom()) Jslade2.scanDOM()
+            if (hasDom2()) Jslade2.scanDOM()
         }
         function ensureCompiled(name, via = 'internal') {
             if (Jslade2.compiledComponents[name]) return true
@@ -4837,7 +4873,7 @@ ${def.markup || ''}
             return requestComponent(Jslade2, name, via)
         }
         function mountPlaceholders(root, options) {
-            if (!hasDom()) return []
+            if (!hasDom2()) return []
             const scope = root || document
             const mounted = []
             const awaitAsync = !!(options && options.awaitAsync)
@@ -4856,7 +4892,7 @@ ${def.markup || ''}
             return mounted
         }
         async function mountPlaceholdersAsync(root) {
-            if (!hasDom()) return []
+            if (!hasDom2()) return []
             const scope = root || document
             const mounted = []
             for (const element of scope.querySelectorAll(`${MOUNT_TAG}[name]`)) {
@@ -4876,6 +4912,7 @@ ${def.markup || ''}
             const opts = options || {}
             if (opts.dev === true) Jslade2.dev = true
             if (opts.showChannels) Jslade2.wireDebug = true
+            watchDetachedInstances()
             loadDefinitions()
             if (opts.mount === false) return []
             injectMountStyle()
@@ -4885,6 +4922,7 @@ ${def.markup || ''}
             const opts = options || {}
             if (opts.dev === true) Jslade2.dev = true
             if (opts.showChannels) Jslade2.wireDebug = true
+            watchDetachedInstances()
             loadDefinitions()
             if (opts.mount === false) return []
             injectMountStyle()
@@ -5306,6 +5344,8 @@ ${def.markup || ''}
          * Mount entry point (like Vue's `.mount()`): scans for in-page templates, then mounts
          * every `<jslade name="...">` placeholder. Call explicitly after `import()` or when
          * injecting markup over AJAX. Idempotent — safe to call again.
+         * Removing a mounted node from the document unmounts that instance; new
+         * placeholders still need `start()` or `mountAll()`.
          */
         start(opts) {
             return autostart.start(opts)

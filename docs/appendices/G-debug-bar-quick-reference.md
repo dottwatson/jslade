@@ -56,7 +56,8 @@ instance.find(sel)   // function — querySelector on container
 instance.findAll(sel)// function — querySelectorAll on container
 instance.closest(sel)// function — closest ancestor matching selector
 instance.unmount()   // function — destroy recursively
-instance.remove()    // function — remove container from DOM (no lifecycle)
+instance.remove()    // function — same as unmount()
+                     // removing the mount node (or an ancestor) from the document does this too
 
 // On the DOM element:
 el.component         // → the instance

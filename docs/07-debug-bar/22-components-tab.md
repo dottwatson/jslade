@@ -36,7 +36,7 @@ an alert).
 | **Apply** on State | Live re-render with new state |
 | **✕** destroy | `unmount()`, remove from DOM and tree |
 
-The tree updates in real time as instances are created or destroyed.
+The tree updates in real time as instances are created or destroyed, including when the mount node or an ancestor is removed from the document.
 
 ---
 
