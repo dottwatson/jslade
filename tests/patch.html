@@ -88,7 +88,7 @@
                 // ── 1. plain nodes are patched, not rebuilt ──────────────────────────
                 {
                     define('p/text', 'props({ t: "one" })', '<div><p id="para">{{ t }}</p></div>')
-                    const root = Jslade.renderTo(host(), 'p/text', {})
+                    const root = await Jslade.renderTo(host(), 'p/text', {})
                     const para = root.find('#para')
                     root.state.t = 'two'
                     await tick()
@@ -99,7 +99,7 @@
                 // ── 2. focus and caret stay put ──────────────────────────────────────
                 {
                     define('p/input', 'props({ t: "" })', '<div><input id="fld" value="{{ t }}" /><b>{{ t }}</b></div>')
-                    const root = Jslade.renderTo(host(), 'p/input', {})
+                    const root = await Jslade.renderTo(host(), 'p/input', {})
                     const field = root.find('#fld')
                     document.getElementById('stage').style.left = '0'
                     field.focus()
@@ -115,7 +115,7 @@
                 // ── 3. an unbound input keeps what the user typed ────────────────────
                 {
                     define('p/free', 'props({ t: "x" })', '<div><input id="free" /><b>{{ t }}</b></div>')
-                    const root = Jslade.renderTo(host(), 'p/free', {})
+                    const root = await Jslade.renderTo(host(), 'p/free', {})
                     root.find('#free').value = 'typed'
                     root.state.t = 'y'
                     await tick()
@@ -125,7 +125,7 @@
                 // ── 4. a checkbox follows the template only when the template changes ─
                 {
                     define('p/check', 'props({ on: false })', '<div><input id="cb" type="checkbox" @if(on) checked @endif /></div>')
-                    const root = Jslade.renderTo(host(), 'p/check', {})
+                    const root = await Jslade.renderTo(host(), 'p/check', {})
                     const box = root.find('#cb')
                     box.checked = true
                     root.state.on = true
@@ -139,7 +139,7 @@
                 // ── 5. attributes are added and removed ──────────────────────────────
                 {
                     define('p/attr', 'props({ cls: "a", extra: true })', '<div id="box" class="{{ cls }}" @if(extra) data-x="1" @endif></div>')
-                    const root = Jslade.renderTo(host(), 'p/attr', {})
+                    const root = await Jslade.renderTo(host(), 'p/attr', {})
                     root.state.cls = 'b'
                     root.state.extra = false
                     await tick()
@@ -152,7 +152,7 @@
                 {
                     define('p/one', 'props({ tick: 0 })', '<div><i>{{ tick }}</i>@component("p/leaf", { label: "solo" })</div>')
                     __log.length = 0
-                    const root = Jslade.renderTo(host(), 'p/one', {})
+                    const root = await Jslade.renderTo(host(), 'p/one', {})
                     const child = root.children[0]
                     const node = child.container
                     child.state.n = 7
@@ -168,7 +168,7 @@
                 // ── 7. props flow into the surviving child ───────────────────────────
                 {
                     define('p/pass', 'props({ label: "a" })', '<div>@component("p/leaf", { label: label })</div>')
-                    const root = Jslade.renderTo(host(), 'p/pass', {})
+                    const root = await Jslade.renderTo(host(), 'p/pass', {})
                     const child = root.children[0]
                     root.state.label = 'updated'
                     await tick()
@@ -181,7 +181,7 @@
                 {
                     define('p/cond', 'props({ show: true })', '<div>@if(show)@component("p/leaf", { label: "gone" })@endif</div>')
                     __log.length = 0
-                    const root = Jslade.renderTo(host(), 'p/cond', {})
+                    const root = await Jslade.renderTo(host(), 'p/cond', {})
                     root.state.show = false
                     await tick()
                     assert(root.children.length === 0, 'the instance is detached from the parent')
@@ -192,7 +192,7 @@
                 // ── 9. keyed elements keep identity across a reorder ─────────────────
                 {
                     define('p/list', 'props({ items: [] })', '<ul>@foreach(items as it)<li key="{{ it }}">{{ it }}</li>@endforeach</ul>')
-                    const root = Jslade.renderTo(host(), 'p/list', { items: ['a', 'b', 'c'] })
+                    const root = await Jslade.renderTo(host(), 'p/list', { items: ['a', 'b', 'c'] })
                     const first = root.find('li')
                     root.state.items = ['c', 'b', 'a']
                     await tick()
@@ -209,7 +209,7 @@
                         '<div>@foreach(ids as id)@component("p/leaf", { key: id, label: id })@endforeach</div>'
                     )
                     __log.length = 0
-                    const root = Jslade.renderTo(host(), 'p/keyed', { ids: ['x', 'y', 'z'] })
+                    const root = await Jslade.renderTo(host(), 'p/keyed', { ids: ['x', 'y', 'z'] })
                     const byLabel = {}
                     root.children.forEach((c) => (byLabel[c.state.label] = c))
                     byLabel.y.state.n = 42
@@ -228,7 +228,7 @@
                 // ── 11. an unkeyed list still renders correctly ──────────────────────
                 {
                     define('p/plain', 'props({ items: [] })', '<ul>@foreach(items as it)<li>{{ it }}</li>@endforeach</ul>')
-                    const root = Jslade.renderTo(host(), 'p/plain', { items: [1, 2] })
+                    const root = await Jslade.renderTo(host(), 'p/plain', { items: [1, 2] })
                     root.state.items = [1, 2, 3]
                     await tick()
                     assert(
@@ -245,7 +245,7 @@
                     define('p/mid', 'props({ label: "m" })', '<div class="mid">@component("p/leaf", { label: label })</div>')
                     define('p/top', 'props({ label: "t" })', '<div>@component("p/mid", { label: label })</div>')
                     __log.length = 0
-                    const root = Jslade.renderTo(host(), 'p/top', {})
+                    const root = await Jslade.renderTo(host(), 'p/top', {})
                     const mid = root.children[0]
                     const leaf = mid.children[0]
                     root.state.label = 'deep'
@@ -267,7 +267,7 @@
                     const errors = []
                     const original = console.error
                     console.error = (...args) => errors.push(String(args[0]))
-                    const root = Jslade.renderTo(host(), 'p/loop', {})
+                    const root = await Jslade.renderTo(host(), 'p/loop', {})
                     root.state.n = 1
                     for (let i = 0; i < 80; i++) await tick()
                     console.error = original
@@ -281,7 +281,7 @@
                 // ── 14. a long-lived child does not exhaust the loop guard ───────────
                 {
                     define('p/burst', 'props({ n: 0 })', '<div>@component("p/leaf", { label: "burst", n: n })</div>')
-                    const root = Jslade.renderTo(host(), 'p/burst', {})
+                    const root = await Jslade.renderTo(host(), 'p/burst', {})
                     const child = root.children[0]
                     for (let i = 1; i <= 60; i++) {
                         root.state.n = i
@@ -300,7 +300,7 @@
                         'props({ rows: [] })',
                         '<table><tbody>@foreach(rows as r)@component("p/row", { key: r.id, label: r.label })@endforeach</tbody></table>'
                     )
-                    const root = Jslade.renderTo(host(), 'p/table', {
+                    const root = await Jslade.renderTo(host(), 'p/table', {
                         rows: [
                             { id: 1, label: 'one' },
                             { id: 2, label: 'two' },
@@ -323,7 +323,7 @@
                 // ── 17. textarea keeps user input when template value unchanged ───────
                 {
                     define('p/area', 'props({ t: "a" })', '<textarea id="ta">{{ t }}</textarea>')
-                    const root = Jslade.renderTo(host(), 'p/area', {})
+                    const root = await Jslade.renderTo(host(), 'p/area', {})
                     const area = root.find('#ta')
                     area.value = 'typed'
                     root.state.t = 'a'
@@ -341,7 +341,7 @@
                         'props({ pick: "a" })',
                         '<select id="sel"><option value="a" @if(pick==="a") selected @endif>A</option><option value="b" @if(pick==="b") selected @endif>B</option></select>'
                     )
-                    const root = Jslade.renderTo(host(), 'p/opt', {})
+                    const root = await Jslade.renderTo(host(), 'p/opt', {})
                     const sel = root.find('#sel')
                     assert(sel.options[sel.selectedIndex].value === 'a', 'option starts on template selection')
                     root.state.pick = 'b'
@@ -356,7 +356,7 @@
                         'props({ span: false })',
                         '@if(span)<span id="n">x</span>@else<div id="n">x</div>@endif'
                     )
-                    const root = Jslade.renderTo(host(), 'p/tag', { span: false })
+                    const root = await Jslade.renderTo(host(), 'p/tag', { span: false })
                     const before = root.find('#n')
                     root.state.span = true
                     await tick()
@@ -368,7 +368,7 @@
                 // ── 20. text nodes patch in place ─────────────────────────────────────
                 {
                     define('p/txt', 'props({ msg: "hello" })', '<div id="t">{{ msg }}</div>')
-                    const root = Jslade.renderTo(host(), 'p/txt', {})
+                    const root = await Jslade.renderTo(host(), 'p/txt', {})
                     const node = root.find('#t').firstChild
                     root.state.msg = 'hello world'
                     await tick()

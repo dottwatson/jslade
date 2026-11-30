@@ -31,6 +31,7 @@ describe('public API exports', () => {
         assert.equal(typeof Jslade.once, 'function')
         assert.equal(typeof Jslade.off, 'function')
         assert.equal(typeof Jslade.startAsync, 'function')
+        assert.equal(typeof Jslade.mountAllAsync, 'function')
         assert.equal(typeof Jslade.renderToAsync, 'function')
         assert.equal(typeof Jslade.hasComponent, 'function')
     })

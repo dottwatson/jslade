@@ -73,7 +73,7 @@
 
                 const host = document.createElement('div')
                 document.getElementById('stage').appendChild(host)
-                const inst = Jslade.renderTo(host, 'stmt/runtime', {})
+                const inst = await Jslade.renderTo(host, 'stmt/runtime', {})
 
                 inst.runFor()
                 inst.runTry()

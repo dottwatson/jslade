@@ -26,6 +26,7 @@
                 condition ? passed++ : failed++
             }
 
+            async function run() {
             try {
                 assert(typeof Jslade === 'object', 'Jslade global exists')
                 assert(typeof Jslade.import === 'function', 'import() available')
@@ -44,7 +45,7 @@
 
                 const host = document.createElement('div')
                 document.body.appendChild(host)
-                const inst = Jslade.renderTo(host, 'min/smoke', {})
+                const inst = await Jslade.renderTo(host, 'min/smoke', {})
                 assert(host.querySelector('#s').textContent === 'ok', 'min bundle mounts and renders')
                 inst.unmount()
             } catch (err) {
@@ -52,6 +53,9 @@
             }
 
             window.__results = { passed, failed }
+            }
+
+            run()
         </script>
     </body>
 </html>

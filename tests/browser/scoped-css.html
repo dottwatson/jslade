@@ -37,6 +37,7 @@
                 Jslade.import({ [name]: def })
             }
 
+            async function run() {
             // ── scoped CSS applies when <style scoped> + style-scoped match ─────
             {
                 defineComponent('css/scoped-ok', {
@@ -48,7 +49,7 @@
 
                 const host = document.createElement('div')
                 document.getElementById('stage').appendChild(host)
-                const root = Jslade.renderTo(host, 'css/scoped-ok', {})
+                const root = await Jslade.renderTo(host, 'css/scoped-ok', {})
                 const el = root.find('.scoped-box')
 
                 assert(el.hasAttribute('style-scoped'), 'style-scoped attribute is injected on markup root')
@@ -70,7 +71,7 @@
 
                 const host = document.createElement('div')
                 document.getElementById('stage').appendChild(host)
-                const root = Jslade.renderTo(host, 'css/scoped-silent', {})
+                const root = await Jslade.renderTo(host, 'css/scoped-silent', {})
                 const el = root.find('.plain-box')
 
                 assert(!el.hasAttribute('style-scoped'), 'no style-scoped attribute without markup flag')
@@ -100,7 +101,7 @@
 
                 const host = document.createElement('div')
                 document.getElementById('stage').appendChild(host)
-                const root = Jslade.renderTo(host, 'css/no-scoped-tag', {})
+                const root = await Jslade.renderTo(host, 'css/no-scoped-tag', {})
                 const el = root.find('.orphan-box')
 
                 assert(
@@ -111,6 +112,12 @@
             }
 
             window.__results = { passed, failed }
+            }
+
+            run().catch((err) => {
+                assert(false, 'crashed: ' + err.message)
+                window.__results = { passed, failed }
+            })
         </script>
     </body>
 </html>

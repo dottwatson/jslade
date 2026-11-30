@@ -48,10 +48,12 @@
                     document.getElementById('stage').appendChild(host)
 
                     Jslade.import({ 'int/hello': raw })
-                    Jslade.start({ root: host })
+                    const pending = Jslade.start({ root: host })
 
                     const el = host.querySelector('jslade')
-                    assert(el && el.component, 'start() mounts placeholder')
+                    assert(typeof pending.then === 'function', 'start() returns a promise')
+                    assert(el && el.component, 'start() mounts a registered placeholder before it returns')
+                    await pending
                     assert(el.component.state.name === 'Ada', 'props merge over defaults')
                     assert(host.querySelector('.g').textContent === 'Ada', 'template renders')
                 }
@@ -79,7 +81,9 @@
                     })
                     const box = document.createElement('div')
                     document.getElementById('stage').appendChild(box)
-                    const inst = Jslade.renderTo(box, 'int/live', { n: 1 })
+                    const pending = Jslade.renderTo(box, 'int/live', { n: 1 })
+                    assert(box.querySelector('.n').textContent === '1', 'registered component is mounted before renderTo returns')
+                    const inst = await pending
                     inst.state.n = 9
                     await tick()
                     assert(box.querySelector('.n').textContent === '9', 'state change re-renders')
@@ -102,7 +106,7 @@
                     const a = document.createElement('div')
                     const b = document.createElement('div')
                     document.getElementById('stage').append(a, b)
-                    const binst = Jslade.renderTo(b, 'int/wire-b', {})
+                    const binst = await Jslade.renderTo(b, 'int/wire-b', {})
                     await tick()
                     Jslade.renderTo(a, 'int/wire-a', {})
                     await tick()
@@ -131,7 +135,7 @@
                     assert(Jslade.wire('int/theme').get('light') === 'dark', 'get fallback unused when populated')
                     const lateBox = document.createElement('div')
                     document.getElementById('stage').appendChild(lateBox)
-                    const late = Jslade.renderTo(lateBox, 'int/theme-late', {})
+                    const late = await Jslade.renderTo(lateBox, 'int/theme-late', {})
                     await tick()
                     assert(late.state.theme === 'dark', 'late receive is replayed last send')
                     Jslade.wire('int/theme').send('light')
@@ -166,8 +170,8 @@
                     const hostA = document.createElement('div')
                     const hostB = document.createElement('div')
                     document.getElementById('stage').append(hostA, hostB)
-                    const boardA = Jslade.renderTo(hostA, 'int/board', {})
-                    const boardB = Jslade.renderTo(hostB, 'int/board', {})
+                    const boardA = await Jslade.renderTo(hostA, 'int/board', {})
+                    const boardB = await Jslade.renderTo(hostB, 'int/board', {})
                     await tick()
                     boardA.children[0].ping()
                     boardB.children[0].ping()
@@ -206,7 +210,7 @@
                     window.__detach = 0
                     const live = document.createElement('div')
                     document.getElementById('stage').appendChild(live)
-                    const kept = Jslade.renderTo(live, 'int/detach', { n: 1 })
+                    const kept = await Jslade.renderTo(live, 'int/detach', { n: 1 })
                     kept.state.n = 4
                     await tick()
                     assert(live.querySelector('.detach').textContent === '4', 're-render keeps the instance mounted')
@@ -256,6 +260,37 @@
                 {
                     const names = Jslade.list()
                     assert(names.includes('int/static'), 'list() includes compiled templates')
+                }
+
+                // literal @component children are loaded by component:resolve before paint
+                {
+                    const seen = []
+                    const load = (payload) => {
+                        seen.push(payload.name)
+                        const markup =
+                            payload.name === 'int/lazy-parent'
+                                ? '<div class="lazy">@component("int/lazy-child")</div>'
+                                : '<b class="kid">k</b>'
+                        Jslade.import({
+                            [payload.name]: {
+                                script: 'props({})',
+                                markup,
+                                scopedStyles: '',
+                                scopeTargets: false,
+                            },
+                        })
+                    }
+                    Jslade.before('component:resolve', load)
+                    const host = document.createElement('div')
+                    document.getElementById('stage').appendChild(host)
+                    const inst = await Jslade.renderTo(host, 'int/lazy-parent', {})
+                    assert(host.querySelector('.kid').textContent === 'k', 'resolve loads a literal child before paint')
+                    assert(
+                        seen[0] === 'int/lazy-parent' && seen.indexOf('int/lazy-child') > 0,
+                        'resolve asks for the parent, then the literal child'
+                    )
+                    inst.unmount()
+                    Jslade.off('component:resolve', load)
                 }
 
                 window.__results = { passed, failed }

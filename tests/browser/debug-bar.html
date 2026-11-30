@@ -52,7 +52,7 @@
 
                 const box = document.createElement('div')
                 document.getElementById('stage').appendChild(box)
-                const inst = Jslade.renderTo(box, 'dbg/wire', { n: 0 })
+                const inst = await Jslade.renderTo(box, 'dbg/wire', { n: 0 })
 
                 attachDebug(Jslade)
                 assert(document.getElementById('jslade-debug-bar'), 'debug bar mounts in DOM')
