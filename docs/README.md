@@ -17,9 +17,9 @@ to the [GitHub Wiki](https://github.com/dottwatson/jslade/wiki) via `scripts/syn
 [Debug bar setup](./07-debug-bar/21-setup-and-workflow.md) →
 [Registering components](./05-integration/15-registering-components.md)
 
-**Full book** — start at [About this book](./00-preface.md).
+**The whole guide** — start at [About this guide](./00-preface.md).
 
-**Debug-first** — [About this book](./00-preface.md#reading-paths) → Part VII before Part IV.
+**Debug-first** — [About this guide](./00-preface.md#reading-paths) → Part VII before Part IV.
 
 ---
 
@@ -27,7 +27,7 @@ to the [GitHub Wiki](https://github.com/dottwatson/jslade/wiki) via `scripts/syn
 
 ### Preface
 
-- [About this book](./00-preface.md)
+- [About this guide](./00-preface.md)
 
 ### Part I — Mental model
 

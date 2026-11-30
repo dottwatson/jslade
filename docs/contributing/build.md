@@ -311,7 +311,7 @@ and README. Generated artifacts you do not list there are never published.
 
 ## GitHub Wiki
 
-User documentation lives in **`docs/`** as a structured book. Chapter order, parts, and
+User documentation lives in **`docs/`** as a guide laid out like a book. Chapter order, parts, and
 reading paths are defined in **`docs/_book.json`**.
 
 When you push changes under `docs/` to **`main`**, the repo-root workflow

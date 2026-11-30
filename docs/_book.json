@@ -16,7 +16,7 @@
         },
         {
             "id": "full",
-            "title": "Full book",
+            "title": "The whole guide",
             "chapters": "all"
         },
         {
@@ -37,7 +37,7 @@
         {
             "id": "preface",
             "title": "Preface",
-            "chapters": [{ "file": "00-preface.md", "title": "About this book" }]
+            "chapters": [{ "file": "00-preface.md", "title": "About this guide" }]
         },
         {
             "id": "mental-model",

@@ -407,7 +407,7 @@ This is not `Jslade.import()` (that registers component source). Guide:
 
 | Guide | Contents |
 |---|---|
-| [docs/README.md](./docs/README.md) | **Developer Guide** — full book index |
+| [docs/README.md](./docs/README.md) | **Developer Guide** — parts, chapters, and reading paths |
 | [Part I — Mental model](./docs/01-mental-model/01-how-jslade-thinks.md) | How Jslade thinks |
 | [Part VII — Debug bar](./docs/07-debug-bar/20-why-the-debug-bar.md) | Development debug bar (8 chapters) |
 | [Contributors — Build](./docs/contributing/build.md) | Building the package |

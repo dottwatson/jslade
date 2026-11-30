@@ -1,5 +1,5 @@
 /**
- * Sync package/docs book → GitHub Wiki repo (or local flat preview).
+ * Sync the docs guide → GitHub Wiki repo (or local flat preview).
  * Source of truth: docs/ + docs/_book.json
  *
  * Usage:
