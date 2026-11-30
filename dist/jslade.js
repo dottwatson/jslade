@@ -3636,32 +3636,39 @@ ${def.markup || ''}
             if (wrappedIndex !== -1) list.splice(wrappedIndex, 1)
         }
     }
+    function isThenable(value) {
+        return value != null && typeof value.then === 'function'
+    }
+    var ASYNC_REFUSED = 'is not awaited'
     function runPhase(phase, event, payload, options) {
         const list = registry[event]?.[phase]
         if (!list || !list.length) return phase === 'before'
-        if (options && options.awaitAsync) return runPhaseAsync(phase, list, payload)
-        for (let i = 0; i < list.length; i++) {
+        return runListeners(phase, event, list, payload, options, 0)
+    }
+    function runListeners(phase, event, list, payload, options, index) {
+        for (let i = index; i < list.length; i++) {
+            let result
             try {
-                const result = list[i](payload)
-                if (result && typeof result.then === 'function') {
+                result = list[i](payload)
+            } catch (error) {
+                if (error && error.message && error.message.includes(ASYNC_REFUSED)) throw error
+                continue
+            }
+            if (isThenable(result)) {
+                if (!(options && options.allowAsync)) {
                     throw new Error(
-                        `[Jslade] Async ${phase}("${event}") requires startAsync() or renderToAsync() \u2014 sync start() cannot await hooks.`
+                        `[Jslade] Async ${phase}("${event}") is not awaited. Load missing components with before("component:resolve").`
                     )
                 }
-                if (phase === 'before' && result === false) return false
-            } catch (error) {
-                if (error && error.message && error.message.includes('requires startAsync')) throw error
+                return Promise.resolve(result).then(
+                    (value) => {
+                        if (phase === 'before' && value === false) return false
+                        return runListeners(phase, event, list, payload, options, i + 1)
+                    },
+                    () => runListeners(phase, event, list, payload, options, i + 1)
+                )
             }
-        }
-        return true
-    }
-    async function runPhaseAsync(phase, list, payload) {
-        for (let i = 0; i < list.length; i++) {
-            try {
-                const result = list[i](payload)
-                const value = result && typeof result.then === 'function' ? await result : result
-                if (phase === 'before' && value === false) return false
-            } catch (_) {}
+            if (phase === 'before' && result === false) return false
         }
         return true
     }
@@ -3757,122 +3764,159 @@ ${def.markup || ''}
     }
 
     // src/jslade/lib/component-pipeline.js
-    async function finishRequest(api, name, payload, options) {
-        const allowed = await runBefore('component:request', payload, options)
-        if (allowed === false) {
-            await runAfter('component:request', { ...payload, found: false, blocked: true }, options)
-            return false
-        }
-        if (api.compiledComponents[name]) {
-            await runAfter('component:request', { ...payload, found: true }, options)
-            return true
-        }
-        const def = api._sourceComponents[name]
-        if (def) {
-            const compiled = await compileWithEvents(api, name, def, options)
-            const found = !!compiled
-            await runAfter('component:request', { ...payload, found }, options)
-            return found
-        }
-        await runAfter('component:request', { ...payload, found: false }, options)
-        return false
-    }
     function requestComponentSync(api, name, via, extra) {
         const meta = getComponentMeta(api, name)
         const payload = { name, via, ...meta, ...(extra || {}) }
-        const options = { awaitAsync: false }
-        const allowed = runBefore('component:request', payload, options)
+        const allowed = runBefore('component:request', payload)
         if (allowed === false) {
-            runAfter('component:request', { ...payload, found: false, blocked: true }, options)
+            runAfter('component:request', { ...payload, found: false, blocked: true })
             return false
         }
         if (api.compiledComponents[name]) {
-            runAfter('component:request', { ...payload, found: true }, options)
+            runAfter('component:request', { ...payload, found: true })
             return true
         }
         const def = api._sourceComponents[name]
         if (def) {
             const compiled = compileWithEventsSync(api, name, def)
             const found = !!compiled
-            runAfter('component:request', { ...payload, found }, options)
+            runAfter('component:request', { ...payload, found })
             return found
         }
-        runAfter('component:request', { ...payload, found: false }, options)
+        runAfter('component:request', { ...payload, found: false })
         return false
     }
-    function requestComponent(api, name, via, extra) {
-        const meta = getComponentMeta(api, name)
-        const payload = { name, via, ...meta, ...(extra || {}) }
-        return finishRequest(api, name, payload, { awaitAsync: true })
-    }
     function compileWithEventsSync(api, name, def) {
-        const options = { awaitAsync: false }
         const meta = getComponentMeta(api, name)
         const payload = {
             name,
             origin: def.origin || meta.origin || null,
             sourceFile: def.sourceFile || meta.sourceFile || null,
         }
-        const allowed = runBefore('compile', payload, options)
+        const allowed = runBefore('compile', payload)
         if (allowed === false) return null
         const started = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
         api._compileStored(name)
         const compiled = api.compiledComponents[name] || null
         if (compiled) {
             const ended = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
-            runAfter(
-                'compile',
-                {
-                    ...payload,
-                    ms: Math.round((ended - started) * 100) / 100,
-                },
-                options
-            )
-        }
-        return compiled
-    }
-    async function compileWithEvents(api, name, def, options) {
-        const meta = getComponentMeta(api, name)
-        const payload = {
-            name,
-            origin: def.origin || meta.origin || null,
-            sourceFile: def.sourceFile || meta.sourceFile || null,
-        }
-        const allowed = await runBefore('compile', payload, options)
-        if (allowed === false) return null
-        const started = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
-        api._compileStored(name)
-        const compiled = api.compiledComponents[name] || null
-        if (compiled) {
-            const ended = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
-            await runAfter(
-                'compile',
-                {
-                    ...payload,
-                    ms: Math.round((ended - started) * 100) / 100,
-                },
-                options
-            )
+            runAfter('compile', {
+                ...payload,
+                ms: Math.round((ended - started) * 100) / 100,
+            })
         }
         return compiled
     }
     function emitMountBeforeSync(payload) {
-        return runBefore('mount', payload, { awaitAsync: false })
+        return runBefore('mount', payload)
     }
     function emitMountAfterSync(payload) {
-        runAfter('mount', payload, { awaitAsync: false })
-    }
-    async function emitMountBefore(payload) {
-        return runBefore('mount', payload, { awaitAsync: true })
-    }
-    async function emitMountAfter(payload) {
-        await runAfter('mount', payload, { awaitAsync: true })
+        runAfter('mount', payload)
     }
     function emitUnmountBeforeSync(payload) {
-        return runBefore('unmount', payload, { awaitAsync: false })
+        return runBefore('unmount', payload)
     }
     function emitUnmountAfterSync(payload) {
-        runAfter('unmount', payload, { awaitAsync: false })
+        runAfter('unmount', payload)
+    }
+
+    // src/jslade/lib/component-resolve.js
+    var inflight = /* @__PURE__ */ new Map()
+    var resolving = /* @__PURE__ */ new Set()
+    function literalComponentNames(markup) {
+        if (!markup) return []
+        const names = []
+        const seen = /* @__PURE__ */ new Set()
+        const literalComponent = /@component\(\s*(['"])([^'"]+)\1/g
+        let match
+        while ((match = literalComponent.exec(markup))) {
+            if (match.index > 0 && markup[match.index - 1] === '@') continue
+            const name = normalizeComponentName(match[2])
+            if (!name || seen.has(name)) continue
+            seen.add(name)
+            names.push(name)
+        }
+        return names
+    }
+    function markupOf(api, name) {
+        const compiled = api.compiledComponents[name]
+        if (compiled && compiled.rawSource && typeof compiled.rawSource.markup === 'string') {
+            return compiled.rawSource.markup
+        }
+        const def = api._sourceComponents[name]
+        if (def && typeof def.markup === 'string') return def.markup
+        return ''
+    }
+    function thenCall(value, fn) {
+        if (isThenable(value)) return Promise.resolve(value).then(fn)
+        return fn(value)
+    }
+    function resolveComponent(api, name, via) {
+        const key = normalizeComponentName(name)
+        if (!key) return false
+        return walk(api, key, via, /* @__PURE__ */ new Set())
+    }
+    function walk(api, name, via, stack) {
+        const pending = inflight.get(name)
+        if (pending) return pending
+        if (stack.has(name) || resolving.has(name)) return true
+        resolving.add(name)
+        stack.add(name)
+        let asyncResult = null
+        try {
+            const result = step(api, name, via, stack)
+            if (!isThenable(result)) return result
+            asyncResult = result.finally(() => {
+                inflight.delete(name)
+                resolving.delete(name)
+                stack.delete(name)
+            })
+            inflight.set(name, asyncResult)
+            return asyncResult
+        } finally {
+            if (!asyncResult) {
+                resolving.delete(name)
+                stack.delete(name)
+            }
+        }
+    }
+    function step(api, name, via, stack) {
+        const meta = getComponentMeta(api, name)
+        if (meta.state !== 'missing') return walkChildren(api, name, stack)
+        const payload = { name, via, ...meta }
+        const allowed = runBefore('component:resolve', payload, { allowAsync: true })
+        return thenCall(allowed, (value) => finishMissing(api, name, stack, payload, value))
+    }
+    function finishMissing(api, name, stack, payload, allowed) {
+        if (allowed === false) {
+            const after3 = runAfter(
+                'component:resolve',
+                { ...payload, found: false, blocked: true },
+                { allowAsync: true }
+            )
+            return thenCall(after3, () => false)
+        }
+        const found = getComponentMeta(api, name).state !== 'missing'
+        const after2 = runAfter('component:resolve', { ...payload, found, blocked: false }, { allowAsync: true })
+        return thenCall(after2, () => {
+            if (!found) return false
+            return thenCall(walkChildren(api, name, stack), () => true)
+        })
+    }
+    function walkChildren(api, name, stack) {
+        const names = literalComponentNames(markupOf(api, name))
+        let chain = null
+        for (let i = 0; i < names.length; i++) {
+            const childName = names[i]
+            const runChild = () => walk(api, childName, 'child', stack)
+            if (chain) chain = chain.then(() => runChild())
+            else {
+                const child = runChild()
+                if (isThenable(child)) chain = child
+            }
+        }
+        if (chain) return chain.then(() => true)
+        return true
     }
 
     // src/jslade/lib/reactive.js
@@ -4616,10 +4660,6 @@ ${def.markup || ''}
             requestComponentSync(api, templateName, via)
             return api.compiledComponents[templateName]
         }
-        async function getCompiledAsync(templateName, via = 'render') {
-            await requestComponent(api, templateName, via)
-            return api.compiledComponents[templateName]
-        }
         function mergeComponentProps(templateName, props) {
             const compiled = getCompiled(templateName, 'child')
             const defaults = compiled?.resolvePropDefaults?.() ?? compiled?.propDefaults ?? {}
@@ -4712,7 +4752,7 @@ ${def.markup || ''}
                 ...meta,
             }
         }
-        function renderTo(container, templateName, renderData, parentRef, options) {
+        function mountNow(container, templateName, renderData, parentRef, options) {
             const via = (options && options.via) || 'renderTo'
             if (!requestComponentSync(api, templateName, via)) {
                 _devLog.warn(`[Jslade] Component "${templateName}" not compiled`)
@@ -4725,18 +4765,18 @@ ${def.markup || ''}
             emitMountAfterSync({ ...mountPayload, instance })
             return instance
         }
-        async function renderToAsync(container, templateName, renderData, parentRef, options) {
+        function renderTo(container, templateName, renderData, parentRef, options) {
             const via = (options && options.via) || 'renderTo'
-            if (!(await requestComponent(api, templateName, via))) {
-                _devLog.warn(`[Jslade] Component "${templateName}" not compiled`)
-                return null
+            const ready = resolveComponent(api, templateName, via)
+            const finish = (ok) => {
+                if (ok === false) {
+                    _devLog.warn(`[Jslade] Component "${templateName}" not compiled`)
+                    return null
+                }
+                return mountNow(container, templateName, renderData, parentRef, options)
             }
-            const mountPayload = buildMountPayload(templateName, renderData, container, parentRef, via)
-            if ((await emitMountBefore(mountPayload)) === false) return null
-            const instance = mountInstance(container, templateName, renderData, parentRef)
-            if (!instance) return null
-            await emitMountAfter({ ...mountPayload, instance })
-            return instance
+            if (isThenable(ready)) return ready.then(finish)
+            return Promise.resolve(finish(ready))
         }
         function mountInstance(container, templateName, renderData, parentRef) {
             watchDetachedInstances()
@@ -4785,8 +4825,8 @@ ${def.markup || ''}
             stripChildMarkers,
             renderComponentTree,
             emitChild,
+            mountNow,
             renderTo,
-            renderToAsync,
         }
     }
 
@@ -4864,49 +4904,44 @@ ${def.markup || ''}
         function loadDefinitions() {
             if (hasDom2()) Jslade2.scanDOM()
         }
-        function ensureCompiled(name, via = 'internal') {
-            if (Jslade2.compiledComponents[name]) return true
-            return requestComponentSync(Jslade2, name, via)
-        }
-        async function ensureCompiledAsync(name, via = 'internal') {
-            if (Jslade2.compiledComponents[name]) return true
-            return requestComponent(Jslade2, name, via)
-        }
-        function mountPlaceholders(root, options) {
-            if (!hasDom2()) return []
+        function mountPlaceholders(root) {
+            if (!hasDom2()) return Promise.resolve([])
             const scope = root || document
-            const mounted = []
-            const awaitAsync = !!(options && options.awaitAsync)
+            const jobs = []
             for (const element of scope.querySelectorAll(`${MOUNT_TAG}[name]`)) {
-                if (element.component) continue
-                const name = element.getAttribute('name')
-                const props = readProps(element)
-                if (awaitAsync) continue
-                if (!ensureCompiled(name, 'placeholder')) {
-                    _devLog.warn(`[Jslade] <${MOUNT_TAG} name="${name}"> skipped: component not loaded yet.`)
-                    continue
-                }
-                const instance = Jslade2.renderTo(element, name, props, null, { via: 'placeholder' })
-                if (instance) mounted.push(instance)
+                if (!element.component) jobs.push(element)
             }
-            return mounted
-        }
-        async function mountPlaceholdersAsync(root) {
-            if (!hasDom2()) return []
-            const scope = root || document
-            const mounted = []
-            for (const element of scope.querySelectorAll(`${MOUNT_TAG}[name]`)) {
-                if (element.component) continue
-                const name = element.getAttribute('name')
-                const props = readProps(element)
-                if (!(await ensureCompiledAsync(name, 'placeholder'))) {
-                    _devLog.warn(`[Jslade] <${MOUNT_TAG} name="${name}"> skipped: component not loaded yet.`)
-                    continue
+            const gates = new Array(jobs.length)
+            let chain = null
+            for (let i = 0; i < jobs.length; i++) {
+                const name = jobs[i].getAttribute('name')
+                const ready = resolveComponent(Jslade2, name, 'placeholder')
+                if (isThenable(ready)) {
+                    const index = i
+                    const step2 = ready.then((value) => {
+                        gates[index] = value
+                    })
+                    chain = chain ? chain.then(() => step2) : step2
+                } else {
+                    gates[i] = ready
                 }
-                const instance = await Jslade2.renderToAsync(element, name, props, null, { via: 'placeholder' })
-                if (instance) mounted.push(instance)
             }
-            return mounted
+            const mount = () => {
+                const mounted = []
+                for (let i = 0; i < jobs.length; i++) {
+                    const element = jobs[i]
+                    const name = element.getAttribute('name')
+                    if (gates[i] === false) {
+                        _devLog.warn(`[Jslade] <${MOUNT_TAG} name="${name}"> skipped: component not loaded yet.`)
+                        continue
+                    }
+                    const instance = Jslade2._mountNow(element, name, readProps(element), null, { via: 'placeholder' })
+                    if (instance) mounted.push(instance)
+                }
+                return mounted
+            }
+            if (chain) return chain.then(mount)
+            return Promise.resolve(mount())
         }
         function start(options) {
             const opts = options || {}
@@ -4914,27 +4949,13 @@ ${def.markup || ''}
             if (opts.showChannels) Jslade2.wireDebug = true
             watchDetachedInstances()
             loadDefinitions()
-            if (opts.mount === false) return []
+            if (opts.mount === false) return Promise.resolve([])
             injectMountStyle()
             return mountPlaceholders(opts.root)
         }
-        async function startAsync(options) {
-            const opts = options || {}
-            if (opts.dev === true) Jslade2.dev = true
-            if (opts.showChannels) Jslade2.wireDebug = true
-            watchDetachedInstances()
-            loadDefinitions()
-            if (opts.mount === false) return []
-            injectMountStyle()
-            return mountPlaceholdersAsync(opts.root)
-        }
         return {
             start,
-            startAsync,
             mountPlaceholders,
-            mountPlaceholdersAsync,
-            ensureCompiled,
-            ensureCompiledAsync,
             importTemplates,
         }
     }
@@ -5346,19 +5367,27 @@ ${def.markup || ''}
          * injecting markup over AJAX. Idempotent — safe to call again.
          * Removing a mounted node from the document unmounts that instance; new
          * placeholders still need `start()` or `mountAll()`.
+         *
+         * Returns a Promise of the mounted instances. When no `component:resolve`
+         * listener returns a Promise, placeholders are mounted before this returns.
          */
         start(opts) {
             return autostart.start(opts)
         },
+        /** Same function as `start()`. */
         startAsync(opts) {
-            return autostart.startAsync(opts)
+            return this.start(opts)
         },
-        /** Mounts `<jslade>` placeholders without reloading definitions. */
+        /**
+         * Mounts `<jslade>` placeholders without reloading definitions.
+         * Returns a Promise of the mounted instances. See `start()`.
+         */
         mountAll(root) {
             return autostart.mountPlaceholders(root)
         },
+        /** Same function as `mountAll()`. */
         mountAllAsync(root) {
-            return autostart.mountPlaceholdersAsync(root)
+            return this.mountAll(root)
         },
         /** Former name of `start()`, kept for existing pages. */
         bootstrap(opts) {
@@ -5405,11 +5434,22 @@ ${def.markup || ''}
         render(templateName, renderData) {
             return lifecycle.stripChildMarkers(lifecycle.renderComponentTree(templateName, renderData ?? {}).html)
         },
+        /**
+         * Mounts one component. Returns a Promise of the instance, or null when the
+         * name is missing or refused. A registered component is mounted before this
+         * returns; `await` is required to read the instance and to wait for
+         * `component:resolve`.
+         */
         renderTo(container, templateName, renderData, parentRef, options) {
             return lifecycle.renderTo(container, templateName, renderData, parentRef, options)
         },
+        /** Same function as `renderTo()`. */
         renderToAsync(container, templateName, renderData, parentRef, options) {
-            return lifecycle.renderToAsync(container, templateName, renderData, parentRef, options)
+            return this.renderTo(container, templateName, renderData, parentRef, options)
+        },
+        /** Sync mount used by `mountAll()` after names have been resolved. */
+        _mountNow(container, templateName, renderData, parentRef, options) {
+            return lifecycle.mountNow(container, templateName, renderData, parentRef, options)
         },
         list() {
             return Object.keys(this.compiledComponents)
@@ -5420,10 +5460,6 @@ ${def.markup || ''}
         },
         instances() {
             return snapshotLiveInstancesByTemplate()
-        },
-        /** Compiles a template still held as source, so @component can resolve it mid-render. */
-        _ensureCompiled(name) {
-            return autostart.ensureCompiled(name)
         },
         /** `site` identifies the @component call in the markup; older bundles call this without it. */
         _emitChild(site, name, props) {

@@ -33,46 +33,53 @@ function removeListener(event, phase, fn) {
     }
 }
 
+/** A listener result the engine can wait for. A plain object with a then method counts. */
+export function isThenable(value) {
+    return value != null && typeof value.then === 'function'
+}
+
+const ASYNC_REFUSED = 'is not awaited'
+
 /**
  * @param {'before'|'after'} phase
  * @param {string} event
  * @param {object} payload
- * @param {{ awaitAsync?: boolean }} [options]
+ * @param {{ allowAsync?: boolean }} [options]
+ * `allowAsync` waits only when a listener actually returned a Promise.
+ * Without it, a Promise is refused so render stays in the same turn.
  * @returns {boolean | Promise<boolean>}
  */
 export function runPhase(phase, event, payload, options) {
     const list = registry[event]?.[phase]
     if (!list || !list.length) return phase === 'before'
 
-    if (options && options.awaitAsync) return runPhaseAsync(phase, list, payload)
-
-    for (let i = 0; i < list.length; i++) {
-        try {
-            const result = list[i](payload)
-            if (result && typeof result.then === 'function') {
-                throw new Error(
-                    `[Jslade] Async ${phase}("${event}") requires startAsync() or renderToAsync() — sync start() cannot await hooks.`
-                )
-            }
-            if (phase === 'before' && result === false) return false
-        } catch (error) {
-            if (error && error.message && error.message.includes('requires startAsync')) throw error
-            /* listener errors must not break the engine */
-        }
-    }
-    return true
+    return runListeners(phase, event, list, payload, options, 0)
 }
 
-/** @param {'before'|'after'} phase @param {Function[]} list @param {object} payload */
-async function runPhaseAsync(phase, list, payload) {
-    for (let i = 0; i < list.length; i++) {
+function runListeners(phase, event, list, payload, options, index) {
+    for (let i = index; i < list.length; i++) {
+        let result
         try {
-            const result = list[i](payload)
-            const value = result && typeof result.then === 'function' ? await result : result
-            if (phase === 'before' && value === false) return false
-        } catch (_) {
-            /* listener errors must not break the engine */
+            result = list[i](payload)
+        } catch (error) {
+            if (error && error.message && error.message.includes(ASYNC_REFUSED)) throw error
+            continue
         }
+        if (isThenable(result)) {
+            if (!(options && options.allowAsync)) {
+                throw new Error(
+                    `[Jslade] Async ${phase}("${event}") is not awaited. Load missing components with before("component:resolve").`
+                )
+            }
+            return Promise.resolve(result).then(
+                (value) => {
+                    if (phase === 'before' && value === false) return false
+                    return runListeners(phase, event, list, payload, options, i + 1)
+                },
+                () => runListeners(phase, event, list, payload, options, i + 1)
+            )
+        }
+        if (phase === 'before' && result === false) return false
     }
     return true
 }

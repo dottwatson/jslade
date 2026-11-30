@@ -113,22 +113,30 @@ Object.assign(Jslade, {
      * injecting markup over AJAX. Idempotent — safe to call again.
      * Removing a mounted node from the document unmounts that instance; new
      * placeholders still need `start()` or `mountAll()`.
+     *
+     * Returns a Promise of the mounted instances. When no `component:resolve`
+     * listener returns a Promise, placeholders are mounted before this returns.
      */
     start(opts) {
         return autostart.start(opts)
     },
 
+    /** Same function as `start()`. */
     startAsync(opts) {
-        return autostart.startAsync(opts)
+        return this.start(opts)
     },
 
-    /** Mounts `<jslade>` placeholders without reloading definitions. */
+    /**
+     * Mounts `<jslade>` placeholders without reloading definitions.
+     * Returns a Promise of the mounted instances. See `start()`.
+     */
     mountAll(root) {
         return autostart.mountPlaceholders(root)
     },
 
+    /** Same function as `mountAll()`. */
     mountAllAsync(root) {
-        return autostart.mountPlaceholdersAsync(root)
+        return this.mountAll(root)
     },
 
     /** Former name of `start()`, kept for existing pages. */
@@ -182,12 +190,24 @@ Object.assign(Jslade, {
         return lifecycle.stripChildMarkers(lifecycle.renderComponentTree(templateName, renderData ?? {}).html)
     },
 
+    /**
+     * Mounts one component. Returns a Promise of the instance, or null when the
+     * name is missing or refused. A registered component is mounted before this
+     * returns; `await` is required to read the instance and to wait for
+     * `component:resolve`.
+     */
     renderTo(container, templateName, renderData, parentRef, options) {
         return lifecycle.renderTo(container, templateName, renderData, parentRef, options)
     },
 
+    /** Same function as `renderTo()`. */
     renderToAsync(container, templateName, renderData, parentRef, options) {
-        return lifecycle.renderToAsync(container, templateName, renderData, parentRef, options)
+        return this.renderTo(container, templateName, renderData, parentRef, options)
+    },
+
+    /** Sync mount used by `mountAll()` after names have been resolved. */
+    _mountNow(container, templateName, renderData, parentRef, options) {
+        return lifecycle.mountNow(container, templateName, renderData, parentRef, options)
     },
 
     list() {
@@ -201,11 +221,6 @@ Object.assign(Jslade, {
 
     instances() {
         return snapshotLiveInstancesByTemplate()
-    },
-
-    /** Compiles a template still held as source, so @component can resolve it mid-render. */
-    _ensureCompiled(name) {
-        return autostart.ensureCompiled(name)
     },
 
     /** `site` identifies the @component call in the markup; older bundles call this without it. */

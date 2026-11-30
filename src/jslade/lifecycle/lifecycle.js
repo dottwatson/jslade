@@ -2,14 +2,9 @@ import { _devLog } from '../lib/dev-log.js'
 import { emitHook } from '../lib/hooks.js'
 import { escapeHtml } from '../lib/html-utils.js'
 import { getComponentMeta } from '../lib/component-meta.js'
-import {
-    requestComponentSync,
-    requestComponent,
-    emitMountBeforeSync,
-    emitMountAfterSync,
-    emitMountBefore,
-    emitMountAfter,
-} from '../lib/component-pipeline.js'
+import { requestComponentSync, emitMountBeforeSync, emitMountAfterSync } from '../lib/component-pipeline.js'
+import { resolveComponent } from '../lib/component-resolve.js'
+import { isThenable } from '../lib/events.js'
 import { CHILD_ID, CHILD_KEY, Component } from './component.js'
 import { createRenderQueue } from './render-queue.js'
 import { watchDetachedInstances } from './detached.js'
@@ -41,11 +36,6 @@ export function createLifecycle(api) {
     /** A template referenced by @component may still be waiting for its lazy compile. */
     function getCompiled(templateName, via = 'render') {
         requestComponentSync(api, templateName, via)
-        return api.compiledComponents[templateName]
-    }
-
-    async function getCompiledAsync(templateName, via = 'render') {
-        await requestComponent(api, templateName, via)
         return api.compiledComponents[templateName]
     }
 
@@ -158,7 +148,7 @@ export function createLifecycle(api) {
         }
     }
 
-    function renderTo(container, templateName, renderData, parentRef, options) {
+    function mountNow(container, templateName, renderData, parentRef, options) {
         const via = (options && options.via) || 'renderTo'
         if (!requestComponentSync(api, templateName, via)) {
             _devLog.warn(`[Jslade] Component "${templateName}" not compiled`)
@@ -175,21 +165,22 @@ export function createLifecycle(api) {
         return instance
     }
 
-    async function renderToAsync(container, templateName, renderData, parentRef, options) {
+    /**
+     * Resolves a missing name, then mounts. The Promise is already fulfilled when
+     * no component:resolve listener returned one, and the DOM write already happened.
+     */
+    function renderTo(container, templateName, renderData, parentRef, options) {
         const via = (options && options.via) || 'renderTo'
-        if (!(await requestComponent(api, templateName, via))) {
-            _devLog.warn(`[Jslade] Component "${templateName}" not compiled`)
-            return null
+        const ready = resolveComponent(api, templateName, via)
+        const finish = (ok) => {
+            if (ok === false) {
+                _devLog.warn(`[Jslade] Component "${templateName}" not compiled`)
+                return null
+            }
+            return mountNow(container, templateName, renderData, parentRef, options)
         }
-
-        const mountPayload = buildMountPayload(templateName, renderData, container, parentRef, via)
-        if ((await emitMountBefore(mountPayload)) === false) return null
-
-        const instance = mountInstance(container, templateName, renderData, parentRef)
-        if (!instance) return null
-
-        await emitMountAfter({ ...mountPayload, instance })
-        return instance
+        if (isThenable(ready)) return ready.then(finish)
+        return Promise.resolve(finish(ready))
     }
 
     function mountInstance(container, templateName, renderData, parentRef) {
@@ -245,7 +236,7 @@ export function createLifecycle(api) {
         stripChildMarkers,
         renderComponentTree,
         emitChild,
+        mountNow,
         renderTo,
-        renderToAsync,
     }
 }

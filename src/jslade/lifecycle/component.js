@@ -2,7 +2,12 @@ import { EVENT_ATTRIBUTE_PREFIX, MAX_CONSECUTIVE_RENDERS } from '../lib/constant
 import { _devLog } from '../lib/dev-log.js'
 import { emitHook } from '../lib/hooks.js'
 import { getComponentMeta } from '../lib/component-meta.js'
-import { emitMountBeforeSync, emitMountAfterSync, emitUnmountBeforeSync, emitUnmountAfterSync } from '../lib/component-pipeline.js'
+import {
+    emitMountBeforeSync,
+    emitMountAfterSync,
+    emitUnmountBeforeSync,
+    emitUnmountAfterSync,
+} from '../lib/component-pipeline.js'
 import {
     attachScriptMethodsToInstance,
     formatRuntimeError,

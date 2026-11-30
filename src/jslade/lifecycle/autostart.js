@@ -5,7 +5,8 @@ import { _devLog } from '../lib/dev-log.js'
 import { parseObjectLiteral } from '../ast/parse-expr.js'
 import { evalExpression } from '../ast/eval-expr.js'
 import { tagComponentOrigin } from '../lib/component-meta.js'
-import { requestComponentSync, requestComponent } from '../lib/component-pipeline.js'
+import { resolveComponent } from '../lib/component-resolve.js'
+import { isThenable } from '../lib/events.js'
 import { watchDetachedInstances } from './detached.js'
 
 const MOUNT_TAG = 'jslade'
@@ -96,65 +97,48 @@ export function createAutostart(Jslade) {
         if (hasDom()) Jslade.scanDOM()
     }
 
-    function ensureCompiled(name, via = 'internal') {
-        if (Jslade.compiledComponents[name]) return true
-        return requestComponentSync(Jslade, name, via)
-    }
-
-    async function ensureCompiledAsync(name, via = 'internal') {
-        if (Jslade.compiledComponents[name]) return true
-        return requestComponent(Jslade, name, via)
-    }
-
-    function mountPlaceholders(root, options) {
-        if (!hasDom()) return []
+    function mountPlaceholders(root) {
+        if (!hasDom()) return Promise.resolve([])
 
         const scope = root || document
-        const mounted = []
-        const awaitAsync = !!(options && options.awaitAsync)
-
+        const jobs = []
         for (const element of scope.querySelectorAll(`${MOUNT_TAG}[name]`)) {
-            if (element.component) continue
-
-            const name = element.getAttribute('name')
-            const props = readProps(element)
-
-            if (awaitAsync) continue
-
-            if (!ensureCompiled(name, 'placeholder')) {
-                _devLog.warn(`[Jslade] <${MOUNT_TAG} name="${name}"> skipped: component not loaded yet.`)
-                continue
-            }
-
-            const instance = Jslade.renderTo(element, name, props, null, { via: 'placeholder' })
-            if (instance) mounted.push(instance)
+            if (!element.component) jobs.push(element)
         }
 
-        return mounted
-    }
-
-    async function mountPlaceholdersAsync(root) {
-        if (!hasDom()) return []
-
-        const scope = root || document
-        const mounted = []
-
-        for (const element of scope.querySelectorAll(`${MOUNT_TAG}[name]`)) {
-            if (element.component) continue
-
-            const name = element.getAttribute('name')
-            const props = readProps(element)
-
-            if (!(await ensureCompiledAsync(name, 'placeholder'))) {
-                _devLog.warn(`[Jslade] <${MOUNT_TAG} name="${name}"> skipped: component not loaded yet.`)
-                continue
+        const gates = new Array(jobs.length)
+        let chain = null
+        for (let i = 0; i < jobs.length; i++) {
+            const name = jobs[i].getAttribute('name')
+            const ready = resolveComponent(Jslade, name, 'placeholder')
+            if (isThenable(ready)) {
+                const index = i
+                const step = ready.then((value) => {
+                    gates[index] = value
+                })
+                chain = chain ? chain.then(() => step) : step
+            } else {
+                gates[i] = ready
             }
-
-            const instance = await Jslade.renderToAsync(element, name, props, null, { via: 'placeholder' })
-            if (instance) mounted.push(instance)
         }
 
-        return mounted
+        const mount = () => {
+            const mounted = []
+            for (let i = 0; i < jobs.length; i++) {
+                const element = jobs[i]
+                const name = element.getAttribute('name')
+                if (gates[i] === false) {
+                    _devLog.warn(`[Jslade] <${MOUNT_TAG} name="${name}"> skipped: component not loaded yet.`)
+                    continue
+                }
+                const instance = Jslade._mountNow(element, name, readProps(element), null, { via: 'placeholder' })
+                if (instance) mounted.push(instance)
+            }
+            return mounted
+        }
+
+        if (chain) return chain.then(mount)
+        return Promise.resolve(mount())
     }
 
     function start(options) {
@@ -165,31 +149,14 @@ export function createAutostart(Jslade) {
         watchDetachedInstances()
         loadDefinitions()
 
-        if (opts.mount === false) return []
+        if (opts.mount === false) return Promise.resolve([])
         injectMountStyle()
         return mountPlaceholders(opts.root)
     }
 
-    async function startAsync(options) {
-        const opts = options || {}
-        if (opts.dev === true) Jslade.dev = true
-        if (opts.showChannels) Jslade.wireDebug = true
-
-        watchDetachedInstances()
-        loadDefinitions()
-
-        if (opts.mount === false) return []
-        injectMountStyle()
-        return mountPlaceholdersAsync(opts.root)
-    }
-
     return {
         start,
-        startAsync,
         mountPlaceholders,
-        mountPlaceholdersAsync,
-        ensureCompiled,
-        ensureCompiledAsync,
         importTemplates,
     }
 }
