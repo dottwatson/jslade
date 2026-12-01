@@ -324,6 +324,7 @@ export class Component {
     rerender() {
         if (this._unmounted) return
 
+        const renderStart = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
         const focusSnapshot = captureFocusSnapshot(this.container)
         const { html, tree } = this._renderComponentTree(this.template, this.state, this)
 
@@ -355,6 +356,13 @@ export class Component {
         this.bindToDom()
         this.updated()
         restoreFocusSnapshot(scope, focusSnapshot)
+
+        const renderEnd = typeof performance !== 'undefined' && performance.now ? performance.now() : 0
+        emitHook('render', {
+            name: this.template,
+            ms: Math.round((renderEnd - renderStart) * 100) / 100,
+            instance: this,
+        })
     }
 
     /**

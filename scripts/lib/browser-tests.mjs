@@ -14,6 +14,7 @@ export const BROWSER_SUITES = [
     { name: 'DOM patch', path: '/tests/patch.html' },
     { name: 'Integration', path: '/tests/browser/integration.html' },
     { name: 'Debug bar', path: '/tests/browser/debug-bar.html' },
+    { name: 'Debug bar late attach', path: '/tests/browser/debug-bar-late.html' },
     { name: 'Statement runtime', path: '/tests/browser/statement-runtime.html' },
     { name: 'Scoped CSS', path: '/tests/browser/scoped-css.html' },
 ]

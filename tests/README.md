@@ -15,7 +15,8 @@ npm run test:coverage  # unified unit + browser → badges/coverage.json
 | Path | Runner | What it covers |
 |------|--------|----------------|
 | `tests/unit/*.test.js` | Node `node:test` | Parser, markup compile, script scan, import rules, Wire, `loadResources`, debug helpers/hooks, custom directives, eval-stmt, legacy compile, public API |
-| `tests/browser/debug-bar.html` | Playwright | `attachDebug`, WireBus (`wire`/`localWire`), Resources tab, programmatic API |
+| `tests/browser/debug-bar.html` | Playwright | `attachDebug` before mount, WireBus, Resources, render count, unmount |
+| `tests/browser/debug-bar-late.html` | Playwright | Attach after `renderTo`: instance is listed, earlier `receive()` is not |
 | `tests/patch.html` | Playwright | DOM morphing — focus, keys, children, attributes, textarea/option/text nodes, render loop guard (46 cases) |
 | `tests/browser/integration.html` | Playwright | `import`/`start`, `render()`, reactive `renderTo`, Wire, `list()` |
 | `tests/browser/statement-runtime.html` | Playwright | `for`/`while`/`try`/`catch` in live component methods |

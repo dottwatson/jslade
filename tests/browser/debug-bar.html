@@ -78,6 +78,11 @@
                 const subs = Jslade.debug.subscriptions()
                 assert(subs.some((s) => s.channel === 'pub' && s.instanceId === inst._id), 'wire receive tracked with instance')
 
+                const timingsBefore = Jslade.debug.timings().length
+                inst.state.n = 1
+                await tick()
+                assert(Jslade.debug.timings().length > timingsBefore, 'state update counts as a render')
+
                 await Jslade.loadResources({ type: 'script', src: 'https://example.test/debug-fixture.js', test: () => true })
                 await tick()
 
@@ -91,6 +96,10 @@
                 inst.unmount()
                 await tick()
                 assert(Jslade.debug.instances().length === 0, 'unmount removes tracked instances')
+                assert(
+                    !Jslade.debug.subscriptions().some((s) => s.instanceId === inst._id),
+                    'unmount drops wire subscriptions'
+                )
 
                 window.__results = { passed, failed }
             }

@@ -4,14 +4,17 @@
  * Consuma gli hook nativi dell'engine (Jslade._hooks) invece di fare
  * monkey-patching: più robusto, più veloce, allineato per costruzione.
  *
- * Caricamento (modulo):
+ * Caricamento (modulo). Il file si aggancia da solo se `window.Jslade` esiste già.
+ * `attachDebug` dopo `start()` non rifà l'aggancio: le istanze già montate si vedono,
+ * messaggi, receive() e direttive custom precedenti no.
+ *
  *   <link rel="stylesheet" href="assets/jslade-debugger/jslade-debug.css">
  *   <script src="assets/js/jslade.min.js"></script>
  *   <script type="module">
  *     import { attachDebug } from './assets/jslade-debugger/jslade-debug.js'
+ *     attachDebug(Jslade)
  *     Jslade.import({ ... })
  *     Jslade.start({ dev: true })
- *     attachDebug(Jslade)
  *   </script>
  */
 
@@ -172,15 +175,29 @@ export function attachDebug(J) {
         capBuffer(channelLog, { channel, payload: value, time, local: !!local })
         scheduleRefresh()
     })
+    function subscriptionInstanceId(instance) {
+        if (!instance) return null
+        if (instance._id != null) return instance._id
+        if (instance.id != null) return instance.id
+        return null
+    }
     on('subscribe', ({ channel, local, time, instance }) => {
-        const instanceId = instance && (instance._id != null ? instance._id : instance.id)
         capBuffer(subscribeLog, {
             channel,
             local: !!local,
             time,
-            instanceId: instanceId != null ? instanceId : null,
+            instanceId: subscriptionInstanceId(instance),
             template: instance && instance.template ? instance.template : null,
         })
+        scheduleRefresh()
+    })
+    on('unsubscribe', ({ channel, local, instance }) => {
+        const instanceId = subscriptionInstanceId(instance)
+        const localFlag = !!local
+        const index = subscribeLog.findIndex(
+            (entry) => entry.channel === channel && entry.local === localFlag && entry.instanceId === instanceId
+        )
+        if (index !== -1) subscribeLog.splice(index, 1)
         scheduleRefresh()
     })
     on('resource', (entry) => {

@@ -36,8 +36,8 @@ export function createWireBus(options = {}) {
             emitHook('message', payload)
             const subs = this._channels[channel]
             if (!subs) return
-            subs.slice().forEach(function (fn) {
-                fn(value)
+            subs.slice().forEach(function (entry) {
+                entry.fn(value)
             })
         },
 
@@ -68,13 +68,13 @@ export function createWireBus(options = {}) {
                     'font-weight:bold;color:#0d6efd'
                 )
             }
-            ;(this._channels[channel] = this._channels[channel] || []).push(fn)
+            const entry = { fn, instance: subscriber || null }
+            ;(this._channels[channel] = this._channels[channel] || []).push(entry)
             emitHook('subscribe', payload)
 
             if (channel in this._last) fn(this._last[channel])
 
             const channels = this._channels
-            const self = this
             return function unsubscribe() {
                 const offPayload = {
                     channel,
@@ -86,15 +86,29 @@ export function createWireBus(options = {}) {
 
                 const subs = channels[channel]
                 if (!subs) return
-                const index = subs.indexOf(fn)
+                const index = subs.indexOf(entry)
                 if (index !== -1) subs.splice(index, 1)
                 if (subs.length === 0) delete channels[channel]
 
+                emitHook('unsubscribe', offPayload)
                 runAfter('wire:unsubscribe', offPayload)
             }
         },
 
         clear() {
+            const names = Object.keys(this._channels)
+            for (let i = 0; i < names.length; i++) {
+                const channel = names[i]
+                const subs = this._channels[channel] || []
+                for (let j = 0; j < subs.length; j++) {
+                    emitHook('unsubscribe', {
+                        channel,
+                        local,
+                        time: Date.now(),
+                        instance: subs[j].instance,
+                    })
+                }
+            }
             this._channels = {}
             this._last = {}
         },

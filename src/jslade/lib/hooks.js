@@ -1,6 +1,14 @@
 import { runAfter } from './events.js'
 
-export const hooks = { message: [], subscribe: [], render: [], instance: [], directive: [], resource: [] }
+export const hooks = {
+    message: [],
+    subscribe: [],
+    unsubscribe: [],
+    render: [],
+    instance: [],
+    directive: [],
+    resource: [],
+}
 
 const LEGACY_AFTER = {
     message: 'wire:send',

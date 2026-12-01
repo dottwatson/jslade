@@ -26,11 +26,31 @@ describe('debug engine hooks', () => {
         const caller = { id: 7, template: 'demo/x', _trackWire() {} }
         const handle = createWireHandle(bus, 'theme', caller)
         const received = []
+        const removed = []
         hooks.subscribe.push((payload) => received.push(payload))
-        handle.receive(() => {})
+        hooks.unsubscribe.push((payload) => removed.push(payload))
+        const off = handle.receive(() => {})
         assert.equal(received.length, 1)
         assert.equal(received[0].channel, 'theme')
         assert.equal(received[0].instance, caller)
+
+        off()
+        assert.equal(removed.length, 1)
+        assert.equal(removed[0].channel, 'theme')
+        assert.equal(removed[0].instance, caller)
+    })
+
+    it('clear notifies every remaining subscriber', () => {
+        const bus = createWireBus({ local: true })
+        const caller = { id: 3, template: 'demo/y' }
+        const removed = []
+        hooks.unsubscribe.push((payload) => removed.push(payload))
+        bus.subscribe('a', () => {}, caller)
+        bus.subscribe('b', () => {}, caller)
+        bus.clear()
+        assert.equal(removed.length, 2)
+        assert.equal(removed[0].local, true)
+        assert.equal(removed[1].local, true)
     })
 
     it('resource hook fires on loadResources cache hit', async () => {

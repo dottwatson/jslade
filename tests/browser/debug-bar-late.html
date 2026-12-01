@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Jslade — debug bar attached after mount</title>
+        <link rel="stylesheet" href="../../debugger/jslade-debug.css" />
+        <style>
+            body { font-family: ui-monospace, monospace; margin: 1rem; }
+            .ok::before { content: '✓ '; color: #080; }
+            .ko::before { content: '✗ '; color: #c00; }
+            .ko { color: #c00; }
+            #stage { position: absolute; left: -9999px; }
+        </style>
+    </head>
+    <body>
+        <ul id="out"></ul>
+        <div id="stage"></div>
+        <script src="../../dist/jslade.js"></script>
+        <script type="module">
+            const out = document.getElementById('out')
+            let passed = 0
+            let failed = 0
+
+            function assert(condition, message) {
+                const li = document.createElement('li')
+                li.className = condition ? 'ok' : 'ko'
+                li.textContent = message
+                out.appendChild(li)
+                condition ? passed++ : failed++
+            }
+
+            const tick = () => new Promise((r) => setTimeout(r, 20))
+
+            async function run() {
+                Jslade.import({
+                    'dbg/late': {
+                        script:
+                            "props({ n: 0 })\n" +
+                            "mount(function () {\n" +
+                            "  this.wire('pub').receive(function () {})\n" +
+                            '})',
+                        markup: '<span>{{ n }}</span>',
+                        scopedStyles: '',
+                        scopeTargets: false,
+                    },
+                })
+
+                const box = document.createElement('div')
+                document.getElementById('stage').appendChild(box)
+                const inst = await Jslade.renderTo(box, 'dbg/late', { n: 0 })
+
+                const { attachDebug } = await import('../../debugger/jslade-debug.js')
+                attachDebug(Jslade)
+                await tick()
+
+                assert(
+                    Jslade.debug.instances().some((entry) => entry._id === inst._id),
+                    'late attach still lists the instance'
+                )
+                assert(
+                    !Jslade.debug.subscriptions().some((entry) => entry.instanceId === inst._id),
+                    'receive() before attach is not replayed'
+                )
+
+                inst.wire('pub').send(1)
+                await tick()
+                assert(
+                    Jslade.debug.messages().some((entry) => entry.channel === 'pub'),
+                    'sends after attach are logged'
+                )
+
+                window.__results = { passed, failed }
+            }
+
+            run().catch((err) => {
+                assert(false, String(err.stack || err))
+                window.__results = { passed, failed: failed + 1 }
+            })
+        </script>
+    </body>
+</html>
