@@ -1,7 +1,5 @@
 # Common errors and FAQ
 
-## Pitfalls
-
 ## Pitfalls and how to avoid them
 
 | What goes wrong | What to do instead |

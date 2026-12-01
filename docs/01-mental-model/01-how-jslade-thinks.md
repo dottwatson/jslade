@@ -46,7 +46,8 @@ markup + script  →  compile (lazy)  →  render function  →  DOM patch
    the same call for each literal `@component('name')` child, and only then the engine
    paints. A name already in memory skips that step and mounts in the same turn.
    First use triggers **compile**, then **render** into the placeholder.
-   `start()`, `mountAll()`, and `renderTo()` return a Promise.
+   When to await the Promise from `start()`, `mountAll()`, or `renderTo()`:
+   [Boot sequence](./03-boot-sequence.md#one-shot-html-vs-live-components).
 4. **Update** — user interaction or external code writes to `instance.state` → template
    re-runs → DOM morph → `updated()` hook (not `mount()` again).
 5. **Teardown** — `unmount()` / `remove()`, a child discarded by morph, or the mount node

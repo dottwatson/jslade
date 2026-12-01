@@ -17,7 +17,7 @@ ship it to production.
 | Guess why a placeholder is empty | **Components** tab — instance tree, live state |
 | `console.log` every `wire().send()` | **WireBus** tab — channels, payloads, subscribers |
 | Wonder if Chart.js loaded | **Resources** tab — network / cache / skip badges |
-| Re-read `.jsd` source to see compile output | **Templates** tab — compiled script + markup |
+| Re-read `.jsd` source to see what was compiled | **Templates** tab — the `<noembed>` source |
 
 The bar hooks into **native engine events** (`Jslade._hooks`) — no monkey-patching. Details:
 [Architecture and customization](./27-architecture-and-customization.md).
@@ -42,9 +42,9 @@ Minimal setup:
     import { Jslade } from 'jslade'
     import { attachDebug } from './debugger/jslade-debug.js'
 
+    attachDebug(Jslade)
     Jslade.import(templates)
     Jslade.start()
-    attachDebug(Jslade)
 </script>
 ```
 

@@ -54,16 +54,29 @@ function decrement() {
 
 ---
 
-## Page snippet
+## Page: `counter.html`
+
+Save the component above, or paste this page and open it through a web server. `Jslade.start()` is not awaited: the component is already registered, and the page does not read the return value. The DOM is mounted when `start()` returns.
 
 ```html
-<jslade name="demo/counter" props='{ "count": 0 }'></jslade>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Counter</title>
+</head>
+<body>
+    <jslade name="demo/counter" props='{ "count": 0 }'></jslade>
 
-<script src="/assets/js/jslade.min.js"></script>
-<script>
-    Jslade.import({ 'demo/counter': '…full .jsd text…' })
-    Jslade.start()
-</script>
+    <script src="/assets/js/jslade.min.js"></script>
+    <script>
+        Jslade.import({
+            'demo/counter': "<noembed name=\"demo/counter\">\n<script>\nprops({ count: 0 })\n\nfunction increment() {\n    this.count++\n}\n\nfunction decrement() {\n    this.count--\n}\n<\/script>\n\n<style scoped>\n.counter {\n    display: inline-flex;\n    gap: 0.5rem;\n    align-items: center;\n    font-family: system-ui, sans-serif;\n}\n.counter button {\n    width: 2rem;\n    height: 2rem;\n    cursor: pointer;\n}\n.count {\n    min-width: 2rem;\n    text-align: center;\n    font-weight: 600;\n}\n<\/style>\n\n<template>\n<div style-scoped class=\"counter\">\n    <button type=\"button\" @click(this.decrement())\">−</button>\n    <span class=\"count\">{{ count }}</span>\n    <button type=\"button\" @click(this.increment())\">+</button>\n</div>\n</template>\n</noembed>"
+        })
+        Jslade.start()
+    </script>
+</body>
+</html>
 ```
 
 Click **+** or **−**. `this.count++` writes to reactive state; the template re-runs; the span
@@ -85,7 +98,7 @@ updates in place.
 
 ## 💡 Debug moment
 
-1. Add the [debug bar](../07-debug-bar/21-setup-and-workflow.md) and call `attachDebug(Jslade)` after `start()`.
+1. Load the [debug bar](../07-debug-bar/21-setup-and-workflow.md) before `start()`. The module attaches itself when `window.Jslade` already exists; calling `attachDebug(Jslade)` again does nothing.
 2. Press `Ctrl + \` → tab **Components**.
 3. You should see one instance (`demo/counter`). Click ℹ → edit **State** JSON to `{ "count": 42 }` → **Apply** — the DOM updates without reload.
 

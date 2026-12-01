@@ -19,9 +19,9 @@ Three columns:
 
 | Column | Content | Editable |
 |--------|---------|----------|
-| **Definition** | Compiled metadata (`name`, `scopeId`, `hooks`) | Read-only |
+| **Source** | The component source (`<noembed>` text) | Read-only |
 | **this** | Custom instance properties; framework methods shown as `[function]` | Read-only |
-| **State** | Reactive Proxy — includes `template`, `parent`, `children`, `_id`, … | **Yes** — edit JSON → **Apply** |
+| **State** | Reactive state, plus id, template, parent, and children | **Yes** — edit JSON → **Apply** |
 
 Editing **State** and clicking **Apply** triggers an immediate re-render (invalid JSON shows
 an alert).

@@ -444,7 +444,7 @@ Merged over script defaults from `props()`:
 <jslade name="cart/item" props='{ "quantity": 5 }'></jslade>
 ```
 
-Strict JSON or object literal syntax (see getting-started guide).
+Strict JSON or object literal syntax (see [Boot sequence](../01-mental-model/03-boot-sequence.md#props-format)).
 
 ---
 
@@ -462,6 +462,8 @@ container.innerHTML = `
 
 Jslade.start({ root: container })
 ```
+
+`start({ root })` and `mountAll(container)` mount the same new placeholders. `await` is required only when a `component:resolve` listener may still be fetching the name. With the names already imported, the DOM is ready when the call returns. See [Boot sequence](../01-mental-model/03-boot-sequence.md#one-shot-html-vs-live-components).
 
 Definitions already registered through **`import()`** do not need to be imported again.
 Only the new placeholders mount.

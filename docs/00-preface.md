@@ -64,7 +64,7 @@ Part I through VIII, in order.
 - Event handlers call **`this.methodName()`** — loop variables from `@foreach` are not in
   scope at click time; use `data-*` attributes instead.
 - **`Jslade.start()`** is always required — nothing mounts until you call it. It returns
-  a Promise. A page whose components are already registered is mounted in the same turn.
+  a Promise. When to await it: [Boot sequence](./01-mental-model/03-boot-sequence.md#one-shot-html-vs-live-components).
 
 ---
 

@@ -9,12 +9,13 @@ One-page reference. Narrative guides live in Parts I–VIII.
 ```js
 Jslade.import({ 'name': '<noembed …>…</noembed>' })
 Jslade.hasComponent('name')       // registered or compiled
-Jslade.start()                    // required; returns a Promise
+Jslade.start()                    // required
 Jslade.start({ dev: true, root: el })
 const row = await Jslade.renderTo('#slot', 'name', props)
-// start / mountAll / renderTo mount in the same turn when nothing is fetched.
-// await reads the return value and waits for component:resolve.
+// When to await: see Boot sequence below.
 ```
+
+When to await: [Boot sequence](../01-mental-model/03-boot-sequence.md#one-shot-html-vs-live-components).
 
 ---
 
@@ -105,7 +106,7 @@ Not `Jslade.import()` — that registers component **source**.
 
 ```js
 import { attachDebug } from './debugger/jslade-debug.js'
-attachDebug(Jslade)   // after start()
+attachDebug(Jslade)   // before start(); a second call is ignored
 // Ctrl+\ toggle — Jslade.debug.instances(), .messages(), …
 ```
 

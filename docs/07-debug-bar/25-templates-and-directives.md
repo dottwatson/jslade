@@ -2,25 +2,11 @@
 
 ## Templates tab
 
-Lists compiled templates (`Jslade.compiledComponents` / `Jslade.list()`). Each entry is
-**collapsed by default** — expand to see full compiled definition:
+Lists compiled templates (`Jslade.list()`). Each entry is **collapsed by default** — expand
+to read the component source, the `<noembed>` text the engine compiled. Read-only. If that
+text was not kept, the panel says the template was not found.
 
-```json
-{
-    "script": "props({ ... })\nmount(() => { ... })",
-    "scopedStyles": ".my-class { ... }",
-    "markup": "<div style-scoped>...</div>",
-    "scopeTargets": true
-}
-```
-
-Read-only. Missing sections show `(empty)`.
-
-Templates registered with `import()` show full source when available; otherwise metadata
-only.
-
-Use this tab to verify **lazy compile** ran and markup matches what you expect after editing
-a `.jsd` file.
+Use this tab to verify **lazy compile** ran and the source matches the `.jsd` file you edited.
 
 ---
 
@@ -35,8 +21,7 @@ All registered directives with color-coded badges:
 | Purple `block` | Block custom | `@panel` with `{ block: true }` |
 | Orange `inline` | Inline custom | `@badge` |
 
-Built-ins populate automatically. Custom directives appear as registered — **before**
-`Jslade.start()`.
+Built-ins are a fixed list, so they show up even if the bar attaches late. A custom directive appears only when `Jslade.directive()` or `Jslade.if()` runs after the bar is attached. Register it before `start()`, and load the debugger before that registration.
 
 Guide: [Custom directives](../06-extending/19-custom-directives.md).
 

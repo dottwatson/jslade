@@ -41,13 +41,7 @@ npm install
 npm run build
 ```
 
-A successful run prints bundle sizes and ends without errors:
-
-```text
-[build-bundle] UMD → …/package/dist/jslade.js
-jslade.js      142.3 KB
-jslade.min.js   68.7 KB  (-51.7%)
-```
+A successful run prints the size of `jslade.js` and `jslade.min.js`, then exits without errors.
 
 Exact numbers change as the engine grows; the important part is that both files appear under
 `dist/` and the process exits with code 0.

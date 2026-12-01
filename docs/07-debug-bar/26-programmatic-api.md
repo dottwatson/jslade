@@ -34,7 +34,7 @@ instance.find(sel)
 instance.findAll(sel)
 instance.closest(sel)
 instance.unmount()
-instance.remove()     // DOM only — no lifecycle
+instance.remove()     // same as unmount()
 
 el.component          // on the mount element
 ```

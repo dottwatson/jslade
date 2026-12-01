@@ -30,6 +30,8 @@ const widget = await Jslade.renderTo(null, 'demo/showcase', { title: 'Floating' 
 widget.renderTo('#sidebar')
 ```
 
+`Jslade.renderTo(...)` returns a Promise of a new instance. `instance.renderTo(node)` is a different method: it appends an instance that already exists and returns that instance.
+
 ---
 
 

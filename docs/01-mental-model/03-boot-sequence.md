@@ -186,10 +186,12 @@ const row = await Jslade.renderTo('#slot', 'cart/item', { item: { name: 'Mouse',
 row.state.quantity = 3   // DOM updates
 ```
 
-`start()`, `mountAll()`, and `renderTo()` return a Promise. When every name is
-already registered, the DOM is written before the call returns, in the same turn.
-`await` reads the instances, and it waits when a `component:resolve` listener
-fetches a missing name (including literal `@component('name')` children).
+`start()`, `mountAll()`, and `renderTo()` return a Promise.
+
+- The name is already registered and you do not use the return value: `Jslade.start()`. The DOM is written before the call returns. The Promise can be ignored.
+- You need the instance: `const row = await Jslade.renderTo(...)`. The DOM is already there; `await` hands you the instance.
+- A `component:resolve` listener may fetch the name: `await` `start()`, `mountAll()`, or `renderTo()`. The DOM arrives when the Promise settles.
+
 Details: [Engine events](../05-integration/19-engine-events.md).
 
 Use **`render()`** only when you need a string of HTML and never plan to update it through

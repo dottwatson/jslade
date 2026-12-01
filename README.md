@@ -27,7 +27,7 @@ DOM** — no virtual DOM, no build step required for your components.
 
 - **Fits server-rendered sites** — PHP, Rails, Django, static HTML: add interactivity where
   you need it, leave the rest alone.
-- **One script tag** — ship `jslade.min.js` (~69 KB minified) and your component files.
+- **One script tag** — ship `jslade.min.js` and your component files.
 - **Components as data** — load from disk, a CMS, or inline JSON from your backend.
 - **Familiar templates** — `@if` / `@foreach` / `{{ }}` instead of learning a new JSX dialect.
 - **CSP-friendly** — parsed JavaScript subset, no `eval()`, event handlers via
@@ -102,7 +102,7 @@ function increment() {
     <script src="/node_modules/jslade/dist/jslade.min.js"></script>
     <script>
         Jslade.import({
-            'cart/item': '<noembed name="cart/item">…full .jsd file contents…</noembed>'
+            'cart/item': "<noembed name=\"cart/item\">\n<script>\nprops({ item: null, quantity: 1 })\n\nfunction increment() {\n    this.quantity++\n}\n<\/script>\n\n<style scoped>\n.row { display: flex; gap: .75rem; align-items: center; }\n.qty { font-weight: 600; min-width: 1.5rem; text-align: center; }\n<\/style>\n\n<template>\n<div style-scoped class=\"row\">\n    <span>{{ item.name }}</span>\n    <button type=\"button\" @click(this.increment())\">+</button>\n    <span class=\"qty\">{{ quantity }}</span>\n</div>\n</template>\n</noembed>"
         })
         Jslade.start()
     </script>
@@ -315,9 +315,8 @@ instance.state.quantity = 5   // DOM updates
 instance.unmount()
 ```
 
-`start()`, `mountAll()`, and `renderTo()` return a Promise. A component that is already
-registered is mounted before the call returns. `await` reads the instance, and it waits
-when `before('component:resolve')` fetches a missing name.
+`start()`, `mountAll()`, and `renderTo()` return a Promise. When to await:
+[Boot sequence](./docs/01-mental-model/03-boot-sequence.md#one-shot-html-vs-live-components).
 
 Removing the mount node, or an ancestor, from the document runs the same `unmount()`
 (children, hook, Wire, registry). New `<jslade>` tags still need `start()` or `mountAll()`.

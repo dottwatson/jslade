@@ -11,6 +11,7 @@ documented in [Engine events](../05-integration/19-engine-events.md).
 |------------------------|-------------------------|
 | `message` | `wire:send` |
 | `subscribe` | `wire:subscribe` |
+| `unsubscribe` | `wire:unsubscribe` |
 | `resource` | `resource:load` |
 | `directive` | `directive:register` |
 | `render` | _(internal — no public alias yet)_ |

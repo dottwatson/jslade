@@ -433,8 +433,7 @@ Compile errors include the component name and approximate location in the `.jsd`
 If a directive appears to do nothing, confirm it was registered before compile and that the
 template uses the exact directive name (case-sensitive).
 
-The development debug bar lists registered directives by type when attached via
-`attachDebug(Jslade)` from the `debugger/` package (development only).
+The development debug bar lists a custom directive when `attachDebug(Jslade)` ran before `Jslade.directive()` / `Jslade.if()`. Built-ins are listed either way. Development only — the bar lives in `debugger/`.
 
 ---
 

@@ -4,7 +4,7 @@
 
 1. Add `debugger/jslade-debug.css` in your `<head>`.
 2. Import Jslade and `attachDebug` from `./debugger/jslade-debug.js`.
-3. Call **`attachDebug(Jslade)` after `start()`**.
+3. Load the debugger **before** `start()`. If the engine script is already on the page, importing `jslade-debug.js` attaches the bar by itself. Calling `attachDebug(Jslade)` again does nothing. Instances that were mounted earlier still show up. Wire messages, `receive()` calls, and custom directives that already ran do not.
 4. Press **`Ctrl + \`** to toggle the panel.
 
 If `window.Jslade` already exists when the module loads, the debug script may auto-attach.
